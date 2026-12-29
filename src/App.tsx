@@ -13,6 +13,7 @@ import {
   DEFAULT_PART2_CONFIG,
   PART2_AMMETER_URL,
   PART2_DIAGRAM_URL,
+  PART2_DUAL_VOLT_DIAGRAM_URL,
   PART2_LAST_FRAME_URL,
   PART2_RESISTOR_URL,
   PART2_SKETCH_CUTOUT_URL,
@@ -74,6 +75,7 @@ export default function App() {
     resistor: null,
     lastFrame: null,
     sketchCutout: null,
+    dualVoltDiagram: null,
   });
   const [currentTime, setCurrentTime] = useState(0);
   const [part2CurrentTime, setPart2CurrentTime] = useState(0);
@@ -117,6 +119,7 @@ export default function App() {
     loadOne(PART2_RESISTOR_URL, 'resistor');
     loadOne(PART2_LAST_FRAME_URL, 'lastFrame');
     loadOne(PART2_SKETCH_CUTOUT_URL, 'sketchCutout');
+    loadOne(PART2_DUAL_VOLT_DIAGRAM_URL, 'dualVoltDiagram');
     return () => {
       cancelled = true;
     };
@@ -128,8 +131,8 @@ export default function App() {
     if (typeof document !== 'undefined' && document.fonts) {
       Promise.allSettled([
         document.fonts.load('900 92px "Noto Sans SC"', '如何测量小灯泡额定功率？'),
-        document.fonts.load('400 120px "Comic Neue"', 'PeUeI=?'),
-        document.fonts.load('700 120px "Comic Neue"', '?'),
+        document.fonts.load('400 120px "Comic Neue"', 'PeUeIUR0=·?'),
+        document.fonts.load('700 120px "Comic Neue"', 'PeUeIUR0=·?'),
         document.fonts.load('400 64px "ZCOOL KuaiLe"', '伏阻法'),
       ]).then(() => {
         if (!cancelled) setFontRevision((r) => r + 1);
@@ -200,7 +203,7 @@ export default function App() {
         }
         if (delta !== 0) {
           const adjusted = Math.round((prev.durationSec + delta) * 4) / 4;
-          next.durationSec = Math.max(7.5, Math.min(22.0, adjusted));
+          next.durationSec = Math.max(7.5, Math.min(90.0, adjusted));
         }
       }
       return next;

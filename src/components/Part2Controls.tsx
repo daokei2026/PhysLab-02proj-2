@@ -90,6 +90,42 @@ export function Part2Controls({
             </div>
 
             <div>
+              <span className="mb-1.5 block text-xs text-[#5E6573]">动画字母颜色</span>
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#F1F3F7] p-1">
+                <button
+                  type="button"
+                  onClick={() => onChange({ letterColorMode: 'yellow' })}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    config.letterColorMode === 'yellow'
+                      ? 'bg-white text-[#1E408A] shadow-xs'
+                      : 'text-[#525A69]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full bg-[#FFD400] ring-1 ring-black/15"
+                  />
+                  黄色
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChange({ letterColorMode: 'white' })}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    config.letterColorMode === 'white'
+                      ? 'bg-white text-[#1E408A] shadow-xs'
+                      : 'text-[#525A69]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full bg-white ring-1 ring-black/20"
+                  />
+                  白色
+                </button>
+              </div>
+            </div>
+
+            <div>
               <span className="mb-1.5 block text-xs text-[#5E6573]">电路图底衬样式</span>
               <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#F1F3F7] p-1">
                 <button
@@ -242,7 +278,7 @@ export function Part2Controls({
                 <input
                   type="range"
                   min={7.5}
-                  max={22.0}
+                  max={90.0}
                   step={0.25}
                   value={config.durationSec}
                   onChange={(e) => onChange({ durationSec: Number(e.target.value) })}

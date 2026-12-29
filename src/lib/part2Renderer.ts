@@ -37,7 +37,17 @@ export const PART2_VOLTMETER_URL = part2VoltmeterDataUrl;
 export const PART2_RESISTOR_URL = part2ResistorDataUrl;
 export const PART2_LAST_FRAME_URL = '/assets/aistudio/circuit-last-frame.png';
 export const PART2_SKETCH_CUTOUT_URL = '/assets/aistudio/sketch-circuit-cutout.png?v=2';
-export const PART2_VOICEOVER_URL = '/assets/aistudio/part2-voiceover-clean.wav';
+export const PART2_VOICEOVER_URL = '/assets/aistudio/part2-voiceover-v4.wav?v=2';
+export const PART2_VOICEOVER_START_SEC = 2.0;
+export const PART2_VOICEOVER2_URL = '/assets/aistudio/____5__cec3e556.wav?v=3';
+export const PART2_VOICEOVER2_START_SEC = 16.0;
+export const PART2_VOICEOVER3_URL = '/assets/aistudio/____3__7705f411.wav?v=3';
+export const PART2_VOICEOVER3_START_SEC = 32.0;
+export const PART2_VOICEOVER4_URL = '/assets/aistudio/____6__f62af013.wav?v=2';
+export const PART2_VOICEOVER4_START_SEC = 59.0;
+export const PART2_DUAL_VOLT_DIAGRAM_URL = '/assets/aistudio/__________.drawio-2_ea8b64c6.png';
+export const PART2_DING_URL = '/assets/aistudio/ding-chime.wav?v=2';
+export const PART2_DING_START_SEC = 61.2;
 
 // Transition timeline anchor ratios (multiplied by part2Config.transitionDurationSec)
 export const PART2_DEFAULT_TRANSITION_SEC = 2.5;
@@ -56,10 +66,12 @@ export interface Part2Assets {
   resistor: HTMLImageElement | null;
   lastFrame: HTMLImageElement | null;
   sketchCutout: HTMLImageElement | null;
+  dualVoltDiagram: HTMLImageElement | null;
 }
 
 export type DiagramBackingMode = 'paper-card' | 'transparent-glow';
 export type Part2TitleColorMode = 'ice-white' | 'match-part1';
+export type Part2LetterColorMode = 'yellow' | 'white';
 
 export interface Part2Config {
   durationSec: number;
@@ -69,19 +81,116 @@ export interface Part2Config {
   diagramYOffset: number;
   backingMode: DiagramBackingMode;
   titleColorMode: Part2TitleColorMode;
+  letterColorMode: Part2LetterColorMode;
   animateEntrance: boolean;
 }
 
 export const DEFAULT_PART2_CONFIG: Part2Config = {
-  durationSec: 15.5,
+  durationSec: 77.0,
   transitionDurationSec: PART2_DEFAULT_TRANSITION_SEC,
   centerHoldDurationSec: PART2_DEFAULT_CENTER_HOLD_SEC,
   diagramScale: 0.63,
   diagramYOffset: 890,
   backingMode: 'transparent-glow',
   titleColorMode: 'ice-white',
+  letterColorMode: 'yellow',
   animateEntrance: true,
 };
+
+// Extended animation offsets relative to T_EXT_START (default 16.2s, cleanly after voiceover ends at 15.35s)
+const EXT_RIPPLE_FADE_DUR = 0.5;
+const EXT_RES_DOWN_START = 0.4; // 16.60s
+const EXT_RES_DOWN_END = 1.05;
+const EXT_VOLT_DOWN_START = 0.45; // 16.65s
+const EXT_VOLT_DOWN_END = 1.15;
+const EXT_AMM_IN_START = 0.95;
+const EXT_AMM_IN_END = 1.75;
+const EXT_AMM_FLY_START = 1.85;
+const EXT_AMM_FLY_END = 2.95;
+const EXT_TRAY_OUT_START = 2.75;
+const EXT_TRAY_OUT_END = 3.55;
+const EXT_SLIDE_LEFT_START = 3.3;
+const EXT_SLIDE_LEFT_END = 4.1;
+const EXT_SWITCH_CLOSE_START = 4.15;
+const EXT_SWITCH_CLOSE_END = 4.6;
+const EXT_SLIDE_MID_START = 4.9;
+const EXT_SLIDE_MID_END = 5.95;
+const EXT_LABELS_IN_START = 6.1; // Ue appears at 22.3s
+const EXT_LABELS_IN_END = 6.65;
+const EXT_I_IN_START = 8.8; // I appears at 25.0s
+const EXT_I_IN_END = 9.35;
+const EXT_LABELS_FLY_START = 10.8; // Ue & I fly down together at 27.0s
+const EXT_LABELS_FLY_END = 11.85;
+const EXT_FORMULA_REST_START = 11.75; // "·" and "=" appear first, then "Pe"
+const EXT_FORMULA_REST_END = 12.65;
+// Phase 5 (repeat sequence starting cleanly after Track 2 voiceover ends at 31.36s -> 32.0s)
+const EXT_R2_START = 15.8; // 32.00s: current fades off, bulb dims out
+const EXT_R2_CURRENT_OFF_END = 16.15; // 32.35s
+const EXT_R2_BULB_OFF_END = 16.25; // 32.45s
+const EXT_R2_SWITCH_OPEN_START = 15.85; // 32.05s: switch opens smoothly
+const EXT_R2_SWITCH_OPEN_END = 16.35; // 32.55s
+const EXT_R2_NEEDLES_LEFT_START = 15.85; // 32.05s: V & A needles swing back to zero (left)
+const EXT_R2_NEEDLES_LEFT_END = 16.65; // 32.85s
+const EXT_R2_SLIDER_LEFT_START = 16.0; // 32.20s: rheostat slider P returns to left
+const EXT_R2_SLIDER_LEFT_END = 16.8; // 33.00s
+const EXT_R2_AMM_FLY_START = 17.0; // 33.20s: ammeter flies to tray top (scales 1 -> 0.8)
+const EXT_R2_AMM_FLY_END = 18.15; // 34.35s
+const EXT_R2_WIRE_MERGE_START = 17.05; // 33.25s: both ammeter wire ends turn red & connect
+const EXT_R2_WIRE_MERGE_END = 17.75; // 33.95s
+const EXT_R2_TRAY_UP_START = 18.55; // 34.75s: A, V, R0 slide up until A exits tray
+const EXT_R2_TRAY_UP_END = 19.55; // 35.75s
+// Phase 6: fixed resistor flies from tray into original ammeter slot at 46.0s
+const EXT_R3_RES_FLY_START = 29.8; // 46.00s
+const EXT_R3_RES_FLY_END = 30.95; // 47.15s
+const EXT_R3_WIRE_UNMERGE_START = 29.8; // 46.00s: red bridge opens back & left wire restores original color
+const EXT_R3_WIRE_UNMERGE_END = 30.95; // 47.15s
+const EXT_R3_RES_HL_FADE_DUR = 0.35; // 46.00s -> 46.35s: resistor emphasis frame fades out
+// Phase 7: at 49.0s, bulb, rheostat & resistor shift down; tray voltmeter flies above resistor aligned with left V meter
+const EXT_R4_START = 32.8; // 49.00s
+const EXT_R4_SHIFT_END = 33.8; // 50.00s: bulb, rheostat & resistor finish moving down
+const EXT_R4_VOLT_FLY_START = 32.95; // 49.15s: tray voltmeter flies to right V slot
+const EXT_R4_VOLT_FLY_END = 34.1; // 50.30s
+const EXT_R4_VOLT_HL_FADE_DUR = 0.35; // 49.15s -> 49.50s: tray voltmeter emphasis frame fades out
+const EXT_R4_V2_WIRE_START = 33.75; // 49.95s: right voltmeter parallel wires grow down to resistor
+const EXT_R4_V2_WIRE_END = 34.45; // 50.65s: exact uploaded dual-voltmeter PNG locks in
+// Phase 9a (inserted at 51.0s): live dual-voltmeter operation (slider left -> switch closes -> main-loop current -> slider mid 0.7 bulb / 1/3 dial)
+const EXT_R6_START = 34.8; // 51.00s: swap seamlessly to live dual-voltmeter circuit
+const EXT_R6_SLIDE_LEFT_START = 35.0; // 51.20s: slider P returns to leftmost position
+const EXT_R6_SLIDE_LEFT_END = 35.8; // 52.00s
+const EXT_R6_SWITCH_CLOSE_START = 35.85; // 52.05s: switch closes & main-loop current flows
+const EXT_R6_SWITCH_CLOSE_END = 36.3; // 52.50s
+const EXT_R6_SLIDE_MID_START = 36.5; // 52.70s: slider moves to middle -> bulb 0.7, voltmeters 1/3 full scale
+const EXT_R6_SLIDE_MID_END = 37.55; // 53.75s
+// Phase 8 (shifted to 54.5s while circuit remains live): UR0 & R0 labels, division bar, white circle, C-curve arrow -> morph I into UR0/R0
+const EXT_R5_LABELS_START = 38.3; // 54.50s: UR0 above right V, R0 in gap above resistor
+const EXT_R5_LABELS_IN_END = 38.85; // 55.05s
+const EXT_R5_BAR_START = 38.95; // 55.15s: horizontal division bar draws between UR0 & R0
+const EXT_R5_BAR_END = 39.35; // 55.55s
+const EXT_R5_CIRCLE_START = 39.4; // 55.60s: white transparent circle wraps around UR0 / R0
+const EXT_R5_CIRCLE_END = 39.95; // 56.15s
+const EXT_R5_ARROW_I_START = 40.05; // 56.25s: white C-curve arrow sweeps from circle right down to I
+const EXT_R5_ARROW_I_END = 40.8; // 57.00s
+const EXT_R5_MORPH_I_START = 41.0; // 57.20s: bottom I transforms into fraction UR0/R0
+const EXT_R5_MORPH_I_END = 41.75; // 57.95s
+const EXT_R5_CLEANUP_START = 41.05; // 57.25s: arrow, circle, bar & circuit labels fade cleanly away
+const EXT_R5_CLEANUP_END = 41.55; // 57.75s
+// Phase 9b (58.85s -> 61.62s): U + 2x-wide orange half bar -> slider right 1.0 bulb / mid dial / full+3mm red bar -> Ue confirmation pulse + soft "叮"
+const EXT_R6_U_BAR_IN_START = 42.65; // 58.85s: "U" + borderless orange half-height bar between left V and bulb
+const EXT_R6_U_BAR_IN_END = 43.2; // 59.40s
+const EXT_FORMULA_EMPHASIS_START = 42.8; // 59.00s: whole bottom formula emphasis pulse + halo ring
+const EXT_FORMULA_EMPHASIS_DUR = 0.72; // 59.72s
+const EXT_R6_SLIDE_RIGHT_START = 43.8; // 60.00s: slider continues right -> bulb 1.0, voltmeters mid, bar grows full+3mm & turns red
+const EXT_R6_SLIDE_RIGHT_END = 45.0; // 61.20s
+const EXT_R6_UE_IN_START = 45.0; // 61.20s: subscript "e" pops onto "U" right as bar reaches max height + confirmation pulse + soft "叮"
+const EXT_R6_UE_IN_END = 45.42; // 61.62s
+
+function getExtStartSec(config: Part2Config): number {
+  if (!config.animateEntrance) return 11.45;
+  const D = Math.max(0.5, config.transitionDurationSec || PART2_DEFAULT_TRANSITION_SEC);
+  const H = Math.max(0, config.centerHoldDurationSec ?? PART2_DEFAULT_CENTER_HOLD_SEC);
+  const moveEnd = D + H + PART2_MOVE_DURATION;
+  return Math.max(16.2, moveEnd + 11.45);
+}
 
 export interface Part2Cue {
   time: number;
@@ -89,14 +198,28 @@ export interface Part2Cue {
 }
 
 export function getPart2Cues(config: Part2Config): Part2Cue[] {
+  const r = (v: number) => Math.round(v * 100) / 100;
+  const ext0 = getExtStartSec(config);
   if (!config.animateEntrance) {
     return [
       { time: 0.0, label: '0s 工具区就位' },
-      { time: 1.2, label: '0.7s 电流表飞入' },
-      { time: 2.6, label: '2.25s 电流表滑出' },
-      { time: 3.45, label: '3.15s 电压表滑入' },
-      { time: 3.85, label: '3.35s 电阻滑入' },
-      { time: 4.5, label: '4.0s 最终定格' },
+      { time: 1.2, label: '1.2s 电流表飞入' },
+      { time: 3.45, label: '3.5s 电压表滑入' },
+      { time: 4.5, label: '4.5s 重点强调' },
+      { time: r(ext0 + EXT_AMM_FLY_START + 0.5), label: `${(ext0 + EXT_AMM_FLY_START).toFixed(1)}s 倒放复原` },
+      { time: r(ext0 + EXT_SWITCH_CLOSE_END + 0.1), label: `${(ext0 + EXT_SWITCH_CLOSE_END).toFixed(1)}s 闭合通电` },
+      { time: r(ext0 + EXT_I_IN_END), label: `${(ext0 + EXT_I_IN_START).toFixed(1)}s I出现` },
+      { time: r(ext0 + EXT_FORMULA_REST_END + 0.2), label: `${(ext0 + EXT_FORMULA_REST_END).toFixed(1)}s Pe=Ue·I` },
+      { time: r(ext0 + EXT_R2_START + 0.1), label: `${(ext0 + EXT_R2_START).toFixed(1)}s 复位归零` },
+      { time: r(ext0 + EXT_R2_AMM_FLY_START + 0.5), label: `${(ext0 + EXT_R2_AMM_FLY_START).toFixed(1)}s 电流表飞回` },
+      { time: r(ext0 + EXT_R2_TRAY_UP_END + 0.1), label: `${(ext0 + EXT_R2_TRAY_UP_START).toFixed(1)}s 上滑出框` },
+      { time: r(ext0 + EXT_R3_RES_FLY_START + 0.5), label: `${(ext0 + EXT_R3_RES_FLY_START).toFixed(1)}s 电阻飞入` },
+      { time: r(ext0 + EXT_R4_V2_WIRE_END + 0.1), label: `${(ext0 + EXT_R4_START).toFixed(1)}s 双电压表` },
+      { time: r(ext0 + EXT_R6_SWITCH_CLOSE_END + 0.1), label: `${(ext0 + EXT_R6_START).toFixed(1)}s 闭合通电2` },
+      { time: r(ext0 + EXT_R5_CIRCLE_END + 0.05), label: `${(ext0 + EXT_R5_LABELS_START).toFixed(1)}s UR0/R0` },
+      { time: r(ext0 + EXT_R5_MORPH_I_END + 0.1), label: `${(ext0 + EXT_R5_MORPH_I_START).toFixed(1)}s 替换I` },
+      { time: r(ext0 + EXT_R6_U_BAR_IN_END + 0.1), label: `${(ext0 + EXT_R6_U_BAR_IN_START).toFixed(1)}s U与直方条` },
+      { time: r(ext0 + EXT_R6_UE_IN_START + 0.1), label: `${(ext0 + EXT_R6_UE_IN_START).toFixed(1)}s 额定叮` },
     ];
   }
   const D = Math.max(0.5, config.transitionDurationSec);
@@ -104,19 +227,31 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
   const moveStart = D + H;
   const moveEnd = moveStart + PART2_MOVE_DURATION;
   const shift = moveEnd - PART2_OLD_RESUME_TIME;
-  const r = (v: number) => Math.round(v * 100) / 100;
   return [
     { time: 0.0, label: '0s 第1段结尾' },
-    { time: r(D * PART2_BG_FADE_RATIO + 0.04), label: `${(D * PART2_BG_FADE_RATIO).toFixed(1)}s 蓝格显露` },
-    { time: r(D * 0.58), label: `${(D * 0.58).toFixed(1)}s 草稿淡出` },
     {
       time: r(H > 0 ? D + H * 0.5 : D * 0.88),
       label: H > 0 ? `${D.toFixed(1)}s 居中停留` : `${(D * 0.88).toFixed(1)}s 电路淡入`,
     },
-    { time: r(moveStart + 0.25), label: `${moveStart.toFixed(1)}s 左移缩小` },
     { time: r(moveEnd), label: `${moveEnd.toFixed(1)}s 工具区就位` },
     { time: r(shift + 1.7), label: `${(shift + 1.2).toFixed(1)}s 电流表飞入` },
-    { time: r(shift + 4.95), label: `${(shift + 4.5).toFixed(1)}s 红框高亮` },
+    { time: r(shift + 4.95), label: `${(shift + 4.5).toFixed(1)}s 重点强调` },
+    { time: 15.0, label: '15.0s 伏阻法' },
+    { time: r(ext0 + EXT_AMM_FLY_START + 0.45), label: `${(ext0 + EXT_AMM_FLY_START).toFixed(1)}s 倒放复原` },
+    { time: r(ext0 + EXT_SWITCH_CLOSE_END + 0.1), label: `${(ext0 + EXT_SWITCH_CLOSE_END).toFixed(1)}s 闭合通电` },
+    { time: r(ext0 + EXT_I_IN_END), label: `${(ext0 + EXT_I_IN_START).toFixed(1)}s I出现` },
+    { time: r(ext0 + EXT_FORMULA_REST_END + 0.2), label: `${(ext0 + EXT_FORMULA_REST_END).toFixed(1)}s Pe=Ue·I` },
+    { time: r(ext0 + EXT_R2_START + 0.1), label: `${(ext0 + EXT_R2_START).toFixed(1)}s 复位归零` },
+    { time: r(ext0 + EXT_R2_AMM_FLY_START + 0.5), label: `${(ext0 + EXT_R2_AMM_FLY_START).toFixed(1)}s 电流表飞回` },
+    { time: r(ext0 + EXT_R2_TRAY_UP_END + 0.1), label: `${(ext0 + EXT_R2_TRAY_UP_START).toFixed(1)}s 上滑出框` },
+    { time: r(ext0 + EXT_R3_RES_FLY_START + 0.5), label: `${(ext0 + EXT_R3_RES_FLY_START).toFixed(1)}s 电阻飞入` },
+    { time: r(ext0 + EXT_R4_V2_WIRE_END + 0.1), label: `${(ext0 + EXT_R4_START).toFixed(1)}s 双电压表/R0` },
+    { time: r(ext0 + EXT_R6_SWITCH_CLOSE_END + 0.1), label: `${(ext0 + EXT_R6_START).toFixed(1)}s 闭合通电2` },
+    { time: r(ext0 + EXT_R5_CIRCLE_END + 0.05), label: `${(ext0 + EXT_R5_LABELS_START).toFixed(1)}s UR0/R0` },
+    { time: r(ext0 + EXT_R5_MORPH_I_END + 0.1), label: `${(ext0 + EXT_R5_MORPH_I_START).toFixed(1)}s 替换I` },
+    { time: r(ext0 + EXT_R6_U_BAR_IN_END + 0.1), label: `${(ext0 + EXT_R6_U_BAR_IN_START).toFixed(1)}s U与直方条` },
+    { time: r(ext0 + EXT_FORMULA_EMPHASIS_START + 0.15), label: `${(ext0 + EXT_FORMULA_EMPHASIS_START).toFixed(1)}s 公式强调` },
+    { time: r(ext0 + EXT_R6_UE_IN_START + 0.1), label: `${(ext0 + EXT_R6_UE_IN_START).toFixed(1)}s 额定叮` },
   ];
 }
 
@@ -142,10 +277,14 @@ const TRAY = {
 
 const TRAY_ITEM_SCALE = 0.8;
 
-// Reusable offscreen canvas for cleanly punching out the ammeter and merging the red wire
+// Reusable offscreen canvases for cleanly punching out the ammeter and merging the red wire
 let maskedDiagramCanvas: HTMLCanvasElement | null = null;
 let lastMaskedDiagramImg: HTMLImageElement | null = null;
 let lastMaskedMergeKey = -1;
+
+let maskedLiveBaseCanvas: HTMLCanvasElement | null = null;
+let lastMaskedLiveBaseCanvas: HTMLCanvasElement | null = null;
+let lastMaskedLiveMergeKey = -1;
 
 // Exact measured wire geometry & colors in 408 x 495 source diagram space
 const RIGHT_RED_WIRE = { r: 204, g: 0, b: 0 }; // #CC0000
@@ -157,31 +296,17 @@ const WIRE_MID = {
   y: (LEFT_WIRE_START.y + RIGHT_WIRE_START.y) / 2,
 };
 
-function getMaskedDiagram(diagram: HTMLImageElement, wireMergeP = 0): HTMLCanvasElement {
-  const clampedP = clamp01(wireMergeP);
-  const mergeKey = Math.round(clampedP * 200);
-  if (
-    maskedDiagramCanvas &&
-    lastMaskedDiagramImg === diagram &&
-    lastMaskedMergeKey === mergeKey
-  ) {
-    return maskedDiagramCanvas;
-  }
-
-  if (!maskedDiagramCanvas) {
-    maskedDiagramCanvas = document.createElement('canvas');
-    maskedDiagramCanvas.width = SRC_W;
-    maskedDiagramCanvas.height = SRC_H;
-  }
-  const mctx = maskedDiagramCanvas.getContext('2d', { willReadFrequently: true });
-  if (!mctx) return maskedDiagramCanvas;
-
-  lastMaskedDiagramImg = diagram;
-  lastMaskedMergeKey = mergeKey;
+function renderAmmeterCutoutAndWireMerge(
+  target: HTMLCanvasElement,
+  source: CanvasImageSource,
+  clampedP: number,
+): void {
+  const mctx = target.getContext('2d', { willReadFrequently: true });
+  if (!mctx) return;
 
   mctx.clearRect(0, 0, SRC_W, SRC_H);
   mctx.globalCompositeOperation = 'source-over';
-  mctx.drawImage(diagram, 0, 0, SRC_W, SRC_H);
+  mctx.drawImage(source, 0, 0, SRC_W, SRC_H);
 
   // Cleanly erase only the ammeter body so the blueprint grid shows right through with zero dashed box or patch
   mctx.globalCompositeOperation = 'destination-out';
@@ -252,8 +377,52 @@ function getMaskedDiagram(diagram: HTMLImageElement, wireMergeP = 0): HTMLCanvas
     }
     mctx.restore();
   }
+}
 
+function getMaskedDiagram(diagram: HTMLImageElement, wireMergeP = 0): HTMLCanvasElement {
+  const clampedP = clamp01(wireMergeP);
+  const mergeKey = Math.round(clampedP * 200);
+  if (
+    maskedDiagramCanvas &&
+    lastMaskedDiagramImg === diagram &&
+    lastMaskedMergeKey === mergeKey
+  ) {
+    return maskedDiagramCanvas;
+  }
+
+  if (!maskedDiagramCanvas) {
+    maskedDiagramCanvas = document.createElement('canvas');
+    maskedDiagramCanvas.width = SRC_W;
+    maskedDiagramCanvas.height = SRC_H;
+  }
+
+  lastMaskedDiagramImg = diagram;
+  lastMaskedMergeKey = mergeKey;
+  renderAmmeterCutoutAndWireMerge(maskedDiagramCanvas, diagram, clampedP);
   return maskedDiagramCanvas;
+}
+
+function getMaskedLiveBase(cleanBase: HTMLCanvasElement, wireMergeP = 0): HTMLCanvasElement {
+  const clampedP = clamp01(wireMergeP);
+  const mergeKey = Math.round(clampedP * 200);
+  if (
+    maskedLiveBaseCanvas &&
+    lastMaskedLiveBaseCanvas === cleanBase &&
+    lastMaskedLiveMergeKey === mergeKey
+  ) {
+    return maskedLiveBaseCanvas;
+  }
+
+  if (!maskedLiveBaseCanvas) {
+    maskedLiveBaseCanvas = document.createElement('canvas');
+    maskedLiveBaseCanvas.width = SRC_W;
+    maskedLiveBaseCanvas.height = SRC_H;
+  }
+
+  lastMaskedLiveBaseCanvas = cleanBase;
+  lastMaskedLiveMergeKey = mergeKey;
+  renderAmmeterCutoutAndWireMerge(maskedLiveBaseCanvas, cleanBase, clampedP);
+  return maskedLiveBaseCanvas;
 }
 
 function clamp01(v: number): number {
@@ -346,22 +515,30 @@ function roundRectPath(
   ctx.closePath();
 }
 
-/** Flat golden-yellow rounded box fill with soft dark navy shadow */
+/** Flat golden-yellow rounded box fill (supports translucent HUD glass mode when fillAlpha < 1) */
 function drawYellowCardFill(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   w: number,
   h: number,
-  radius: number
+  radius: number,
+  fillAlpha = 1,
 ): void {
   ctx.save();
-  ctx.shadowColor = 'rgba(4, 16, 48, 0.48)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 5;
-  roundRectPath(ctx, x, y, w, h, radius);
-  ctx.fillStyle = '#F9C108';
-  ctx.fill();
+  if (fillAlpha >= 0.99) {
+    ctx.shadowColor = 'rgba(4, 16, 48, 0.48)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 5;
+    roundRectPath(ctx, x, y, w, h, radius);
+    ctx.fillStyle = '#F9C108';
+    ctx.fill();
+  } else {
+    // Avoid casting the drop shadow behind a translucent fill (which muddies the glass tint)
+    roundRectPath(ctx, x, y, w, h, radius);
+    ctx.fillStyle = `rgba(249, 193, 8, ${fillAlpha.toFixed(3)})`;
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -391,7 +568,47 @@ function drawYellowCardBorder(
   ctx.restore();
 }
 
-/** Golden-yellow rounded box fill matching the 伏阻法 badge style */
+/** Outer-only drop shadow using evenodd clip so translucent fills never muddy */
+function drawRoundedOuterShadow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  shadowColor: string,
+  blur: number,
+  offsetX = 0,
+  offsetY = 10,
+): void {
+  const pad = blur * 2 + 20;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - pad, y - pad, w + pad * 2, h + pad * 2);
+  const r = Math.min(radius, w / 2, h / 2);
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+  ctx.clip('evenodd');
+
+  ctx.shadowColor = shadowColor;
+  ctx.shadowBlur = blur;
+  ctx.shadowOffsetX = offsetX;
+  ctx.shadowOffsetY = offsetY;
+  roundRectPath(ctx, x, y, w, h, radius);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Draw Scheme A deep sea frosted-glass blueprint tool tray fill */
 function drawSimpleTrayFill(ctx: CanvasRenderingContext2D): {
   innerX: number;
   innerY: number;
@@ -407,26 +624,56 @@ function drawSimpleTrayFill(ctx: CanvasRenderingContext2D): {
   const innerH = th - 16;
   const centerX = TRAY.left + tw / 2;
 
-  drawYellowCardFill(ctx, TRAY.left, TRAY.top, tw, th, TRAY.radius);
+  drawRoundedOuterShadow(ctx, TRAY.left, TRAY.top, tw, th, TRAY.radius, 'rgba(2, 8, 28, 0.6)', 24, -3, 10);
+
+  ctx.save();
+  roundRectPath(ctx, TRAY.left, TRAY.top, tw, th, TRAY.radius);
+  const fillGrad = ctx.createLinearGradient(TRAY.left, TRAY.top, TRAY.left, TRAY.top + th);
+  fillGrad.addColorStop(0, 'rgba(8, 24, 62, 0.72)');
+  fillGrad.addColorStop(1, 'rgba(13, 35, 84, 0.78)');
+  ctx.fillStyle = fillGrad;
+  ctx.fill();
+
+  // Subtle top light sheen inside the frosted blueprint glass
+  ctx.clip();
+  const sheen = ctx.createLinearGradient(TRAY.left, TRAY.top, TRAY.left, TRAY.top + 110);
+  sheen.addColorStop(0, 'rgba(180, 215, 255, 0.16)');
+  sheen.addColorStop(1, 'rgba(180, 215, 255, 0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(TRAY.left, TRAY.top, tw, 110);
+  ctx.restore();
 
   return { innerX, innerY, innerW, innerH, centerX };
 }
 
-/** Pale cream-yellow rim border matching the 伏阻法 badge, drawn over clipped items */
+/** Crisp outer ice-blue rim border for Scheme A glass-navy tray, drawn over clipped items */
 function drawSimpleTrayBorder(ctx: CanvasRenderingContext2D): void {
   const tw = TRAY.right - TRAY.left;
   const th = TRAY.bottom - TRAY.top;
-  drawYellowCardBorder(ctx, TRAY.left, TRAY.top, tw, th, TRAY.radius);
+
+  ctx.save();
+  roundRectPath(ctx, TRAY.left + 1, TRAY.top + 1, tw - 2, th - 2, TRAY.radius - 1);
+  ctx.strokeStyle = 'rgba(155, 200, 255, 0.58)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  roundRectPath(ctx, TRAY.left + 3.5, TRAY.top + 3.5, tw - 7, th - 7, TRAY.radius - 3);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+  ctx.restore();
 }
 
 /**
  * Yellow rounded label box above the tool tray, matching its exact width (256px)
  * and sharing the same golden-yellow fill, cream-yellow rim border, and navy shadow.
  * Displays black "伏阻法" in ZCOOL KuaiLe font.
+ * Enters at t=15.0s with a single crisp zoom-up / zoom-down emphasis pulse, then settles.
  */
-function drawMethodBadge(ctx: CanvasRenderingContext2D, progress: number): void {
-  const p = clamp01(progress);
-  if (p <= 0.001) return;
+function drawMethodBadge(ctx: CanvasRenderingContext2D, elapsedSec: number): void {
+  if (elapsedSec <= 0) return;
 
   const w = TRAY.right - TRAY.left; // exact same width as tool tray (256px)
   const h = 80; // matches reference badge aspect ratio (~3.2:1)
@@ -437,12 +684,35 @@ function drawMethodBadge(ctx: CanvasRenderingContext2D, progress: number): void 
   const cy = y + h / 2;
   const radius = 22;
 
-  const alpha = clamp01(p * 2.4);
-  const scale = 0.86 + 0.14 * easeOutBack(p);
-  const offsetY = (1 - easeOutCubic(p)) * 18;
+  // Fade-in quickly over 0.18s
+  const alpha = clamp01(elapsedSec / 0.18);
+  const offsetY = (1 - easeOutCubic(clamp01(elapsedSec / 0.25))) * 16;
+
+  // Single scale-up then scale-down emphasis pulse:
+  // 0.00 -> 0.32s: 0.78 -> 1.24 (pop up & enlarge clearly)
+  // 0.32 -> 0.82s: 1.24 -> 1.00 (smooth settle back to normal size)
+  let scale = 1;
+  if (elapsedSec < 0.32) {
+    scale = 0.78 + 0.46 * easeOutCubic(elapsedSec / 0.32);
+  } else if (elapsedSec < 0.82) {
+    scale = 1.24 - 0.24 * easeInOutCubic((elapsedSec - 0.32) / 0.5);
+  }
 
   ctx.save();
   try {
+    // One subtle expanding golden halo ring during the emphasis pulse
+    if (elapsedSec < 0.85) {
+      const rp = elapsedSec / 0.85;
+      const pad = 4 + rp * 30;
+      ctx.save();
+      ctx.globalAlpha = (1 - rp) * 0.65;
+      roundRectPath(ctx, x - pad, y - pad, w + pad * 2, h + pad * 2, radius + pad * 0.5);
+      ctx.strokeStyle = '#FFE875';
+      ctx.lineWidth = 6 * (1 - rp * 0.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.globalAlpha = alpha;
     ctx.translate(cx, cy + offsetY);
     ctx.scale(scale, scale);
@@ -463,25 +733,49 @@ function drawMethodBadge(ctx: CanvasRenderingContext2D, progress: number): void 
 }
 
 /**
- * Red rounded rectangle callout frame drawn around a target component
- * (circuit voltmeter, tool-tray voltmeter, and tool-tray fixed resistor).
+ * High-contrast emphasis callout combining:
+ * 1) Expanding shockwave ring on entry (draws attention immediately)
+ * 2) Soft warm-crimson spotlight tint around the component
+ * 3) Crisp rounded dashed guide outline
+ * 4) Bold white-backed crimson L-shaped viewfinder corner brackets with gentle breathing glow
+ * Reads unmistakably on BOTH the dark blueprint blue grid and the golden-yellow tool tray.
  */
-function drawRedHighlightBox(
+function drawFocusEmphasis(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   w: number,
   h: number,
   radius: number,
-  progress: number,
+  elapsedSec: number,
 ): void {
-  const p = clamp01(progress);
-  if (p <= 0.001) return;
+  if (elapsedSec <= 0) return;
 
+  const enterDur = 0.42;
+  const p = clamp01(elapsedSec / enterDur);
   const alpha = clamp01(p * 2.2);
-  const scale = 0.92 + 0.08 * easeOutBack(p);
+  const scale = 1.14 - 0.14 * easeOutCubic(p); // snaps inward onto target component
   const cx = x + w / 2;
   const cy = y + h / 2;
+  const breathe = elapsedSec > enterDur ? 0.5 + 0.5 * Math.sin((elapsedSec - enterDur) * 3.0) : 1;
+
+  // Continuous repeating white expanding ripple waves held until the end of the video
+  const wavePeriod = 1.25;
+  const drawRipple = (phaseOffset: number, alphaScale: number) => {
+    const t = elapsedSec - phaseOffset;
+    if (t < 0) return;
+    const rp = (t % wavePeriod) / wavePeriod;
+    const grow = rp * 34;
+    ctx.save();
+    ctx.globalAlpha = (1 - rp) * alphaScale;
+    roundRectPath(ctx, x - grow, y - grow, w + grow * 2, h + grow * 2, radius + grow * 0.45);
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 6.5 * (1 - rp * 0.52);
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawRipple(0, 0.8);
+  drawRipple(wavePeriod * 0.5, 0.52);
 
   ctx.save();
   try {
@@ -490,19 +784,70 @@ function drawRedHighlightBox(
     ctx.scale(scale, scale);
     ctx.translate(-cx, -cy);
 
-    ctx.shadowColor = 'rgba(224, 32, 32, 0.32)';
-    ctx.shadowBlur = 10;
-    roundRectPath(ctx, x, y, w, h, radius);
-    ctx.strokeStyle = '#E02020';
-    ctx.lineWidth = 6;
-    ctx.stroke();
+    // Subtle vivid-orange translucent spotlight halo wash
+    ctx.save();
+    roundRectPath(ctx, x - 3, y - 3, w + 6, h + 6, radius + 3);
+    ctx.fillStyle = `rgba(255, 175, 95, ${(0.12 + 0.06 * breathe).toFixed(3)})`;
+    ctx.fill();
+    ctx.restore();
 
-    // Subtle crisp inner highlight so the red stroke reads cleanly on yellow & blue
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
+    // Subtle white-backed dashed perimeter frame connecting the corner brackets
+    ctx.save();
     roundRectPath(ctx, x, y, w, h, radius);
-    ctx.strokeStyle = 'rgba(255, 110, 110, 0.45)';
-    ctx.lineWidth = 1.5;
+    ctx.setLineDash([12, 10]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.strokeStyle = '#FF6A00';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    ctx.restore();
+
+    // Bold L-shaped viewfinder corner brackets (white outer backing + vivid bright orange core)
+    const armLen = Math.min(34, Math.min(w, h) * 0.34);
+    const cr = Math.min(radius, armLen * 0.65);
+
+    const traceCorners = () => {
+      ctx.beginPath();
+      // Top-left
+      ctx.moveTo(x, y + armLen);
+      ctx.lineTo(x, y + cr);
+      ctx.quadraticCurveTo(x, y, x + cr, y);
+      ctx.lineTo(x + armLen, y);
+      // Top-right
+      ctx.moveTo(x + w - armLen, y);
+      ctx.lineTo(x + w - cr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + cr);
+      ctx.lineTo(x + w, y + armLen);
+      // Bottom-right
+      ctx.moveTo(x + w, y + h - armLen);
+      ctx.lineTo(x + w, y + h - cr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - cr, y + h);
+      ctx.lineTo(x + w - armLen, y + h);
+      // Bottom-left
+      ctx.moveTo(x + armLen, y + h);
+      ctx.lineTo(x + cr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - cr);
+      ctx.lineTo(x, y + h - armLen);
+    };
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Crisp outer vivid-orange glow + pure white contrast backing so brackets pop on BOTH blue & glass-navy tray
+    ctx.save();
+    ctx.shadowColor = `rgba(255, 106, 0, ${(0.5 + 0.35 * breathe).toFixed(3)})`;
+    ctx.shadowBlur = 14 + 9 * breathe;
+    traceCorners();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 14;
+    ctx.stroke();
+    ctx.restore();
+
+    // Vivid saturated bright orange core stroke
+    traceCorners();
+    ctx.strokeStyle = '#FF6A00';
+    ctx.lineWidth = 7.8;
     ctx.stroke();
   } finally {
     ctx.restore();
@@ -722,6 +1067,1406 @@ function drawCrossfadedTitle(
   );
 }
 
+// =========================================================================
+// Live circuit overlay caches & animation helpers (408 x 495 source space)
+// =========================================================================
+const SWITCH_PIVOT = { x: 286, y: 96.5 };
+const RHEO_ORIG_X = 289.5;
+const RHEO_LEFT_X = 268;
+const RHEO_MID_X = 306;
+const RHEO_SPRITE_RECT = { x: 271, y: 363, w: 38, h: 52 };
+const BULB_CENTER = { x: 114.5, y: 382 };
+const VOLT_NEEDLE = {
+  pivotX: 120.5,
+  pivotY: 283,
+  zeroAngle: (-124 * Math.PI) / 180,
+  midAngle: (-90 * Math.PI) / 180,
+  len: 56,
+  clip: { x: 74, y: 207, w: 92, h: 54 },
+};
+const AMM_NEEDLE = {
+  pivotX: 307,
+  pivotY: 281,
+  zeroAngle: (-129 * Math.PI) / 180,
+  midAngle: (-90 * Math.PI) / 180,
+  len: 55,
+  clip: { x: 256, y: 207, w: 102, h: 54 },
+};
+let activeFormulaColor = '#FFD400';
+const COMIC_FONT_FAMILY = '"Comic Sans MS", "Comic Neue", cursive, sans-serif';
+
+interface LiveCircuitCache {
+  img: HTMLImageElement;
+  cleanBase: HTMLCanvasElement;
+  rheostatSlider: HTMLCanvasElement;
+}
+
+let liveCircuitCache: LiveCircuitCache | null = null;
+
+function distPointToSeg(
+  px: number,
+  py: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+): number {
+  const vx = x2 - x1;
+  const vy = y2 - y1;
+  const lenSq = vx * vx + vy * vy;
+  if (lenSq <= 1e-6) return Math.hypot(px - x1, py - y1);
+  const t = clamp01(((px - x1) * vx + (py - y1) * vy) / lenSq);
+  return Math.hypot(px - (x1 + vx * t), py - (y1 + vy * t));
+}
+
+function getLiveCircuitCache(diagram: HTMLImageElement): LiveCircuitCache {
+  if (liveCircuitCache && liveCircuitCache.img === diagram) {
+    return liveCircuitCache;
+  }
+
+  // 1. Extract clean P slider sprite with exact head + vertical contact leg silhouette
+  const sliderCanvas = document.createElement('canvas');
+  sliderCanvas.width = RHEO_SPRITE_RECT.w;
+  sliderCanvas.height = RHEO_SPRITE_RECT.h;
+  const sctx = sliderCanvas.getContext('2d', { willReadFrequently: true });
+  if (sctx) {
+    sctx.drawImage(
+      diagram,
+      RHEO_SPRITE_RECT.x,
+      RHEO_SPRITE_RECT.y,
+      RHEO_SPRITE_RECT.w,
+      RHEO_SPRITE_RECT.h,
+      0,
+      0,
+      RHEO_SPRITE_RECT.w,
+      RHEO_SPRITE_RECT.h,
+    );
+    const sImg = sctx.getImageData(0, 0, RHEO_SPRITE_RECT.w, RHEO_SPRITE_RECT.h);
+    const sd = sImg.data;
+    for (let y = 0; y < RHEO_SPRITE_RECT.h; y++) {
+      const sy = RHEO_SPRITE_RECT.y + y;
+      for (let x = 0; x < RHEO_SPRITE_RECT.w; x++) {
+        const sx = RHEO_SPRITE_RECT.x + x;
+        const i = (y * RHEO_SPRITE_RECT.w + x) * 4;
+        const a = sd[i + 3];
+        if (a < 25) continue;
+        // Keep top blue-grey head block & narrow lower leg; strip surrounding silver rod / brown coil pixels
+        const inHead = sy >= 363 && sy <= 385 && sx >= 273 && sx <= 306;
+        const inLeg = sy >= 384 && sy <= 412 && sx >= 283 && sx <= 297;
+        const r = sd[i];
+        const g = sd[i + 1];
+        const b = sd[i + 2];
+        const isSliderTint = (b > r - 6 && b >= g - 4) || (sy >= 398 && sy <= 406 && sx >= 286 && sx <= 294);
+        if ((!inHead && !inLeg) || (sy >= 373 && sy <= 380 && (sx < 274 || sx > 305)) || (!isSliderTint && (r > 125 && g > 95 && b < 110))) {
+          sd[i + 3] = 0;
+        }
+      }
+    }
+    sctx.putImageData(sImg, 0, 0);
+  }
+
+  // 2. Build clean base circuit with static open switch arm, static P slider, and static zero needles removed
+  const baseCanvas = document.createElement('canvas');
+  baseCanvas.width = SRC_W;
+  baseCanvas.height = SRC_H;
+  const bctx = baseCanvas.getContext('2d', { willReadFrequently: true });
+  if (bctx) {
+    bctx.drawImage(diagram, 0, 0, SRC_W, SRC_H);
+
+    // (a) Erase raised open switch blade + red handle cleanly without touching right brass clip (x=337..340, y>=90)
+    bctx.clearRect(284, 52, 66, 38); // everything above y=90
+    bctx.clearRect(284, 89, 17, 6); // slanted base of silver arm near pivot
+
+    // (b) Patch out original P slider using clean adjacent uniform coil/rod slice (x=316..340)
+    bctx.clearRect(272, 363, 36, 51);
+    bctx.drawImage(diagram, 316, 363, 22, 51, 272, 363, 22, 51);
+    bctx.drawImage(diagram, 316, 363, 18, 51, 292, 363, 18, 51);
+
+    // (c) Erase static zero-pointing dark needles inside voltmeter & ammeter white dials
+    const imgData = bctx.getImageData(0, 0, SRC_W, SRC_H);
+    const d = imgData.data;
+
+    const eraseNeedle = (
+      x0: number,
+      y0: number,
+      x1: number,
+      y1: number,
+      minX: number,
+      maxX: number,
+      minY: number,
+      maxY: number,
+      bg: [number, number, number],
+      keepZeroNumeral?: { xMax: number; yMax: number },
+    ) => {
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          if (keepZeroNumeral && x <= keepZeroNumeral.xMax && y <= keepZeroNumeral.yMax) continue;
+          const dist = distPointToSeg(x, y, x0, y0, x1, y1);
+          if (dist > 2.35) continue;
+          const idx = (y * SRC_W + x) * 4;
+          const r = d[idx];
+          const g = d[idx + 1];
+          const b = d[idx + 2];
+          // Erase only neutral grey/black needle strokes, preserving white dial & red max tick
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          if (maxC < 228 && maxC - minC < 32) {
+            d[idx] = bg[0];
+            d[idx + 1] = bg[1];
+            d[idx + 2] = bg[2];
+          }
+        }
+      }
+    };
+
+    eraseNeedle(89, 236, 105.5, 260, 86, 110, 234, 260, [240, 243, 250], { xMax: 91, yMax: 242 });
+    eraseNeedle(271, 236, 290.5, 260, 268, 295, 234, 260, [245, 245, 254], { xMax: 274, yMax: 242 });
+
+    bctx.putImageData(imgData, 0, 0);
+  }
+
+  liveCircuitCache = {
+    img: diagram,
+    cleanBase: baseCanvas,
+    rheostatSlider: sliderCanvas,
+  };
+  return liveCircuitCache;
+}
+
+/** Draw rotating silver knife switch blade + red insulating handle pivoted at brass post */
+function drawSwitchBlade(ctx: CanvasRenderingContext2D, angleRad: number): void {
+  ctx.save();
+  try {
+    ctx.translate(SWITCH_PIVOT.x, SWITCH_PIVOT.y);
+    ctx.rotate(angleRad);
+
+    // Metallic silver blade extending rightward along +X axis
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetY = 1.5;
+    const bladeGrad = ctx.createLinearGradient(0, -4, 0, 4);
+    bladeGrad.addColorStop(0, '#F1F4F8');
+    bladeGrad.addColorStop(0.5, '#C7CFD9');
+    bladeGrad.addColorStop(1, '#98A2B0');
+    ctx.fillStyle = bladeGrad;
+    roundRectPath(ctx, -3, -3.5, 58, 7, 2.2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(65, 74, 88, 0.55)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+
+    // Red insulating handle at right tip
+    ctx.save();
+    const hGrad = ctx.createLinearGradient(0, -6.5, 0, 6.5);
+    hGrad.addColorStop(0, '#E33C3C');
+    hGrad.addColorStop(0.45, '#C42323');
+    hGrad.addColorStop(1, '#8D1616');
+    ctx.fillStyle = hGrad;
+    roundRectPath(ctx, 49, -6, 22, 12, 5.2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(70, 8, 8, 0.5)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    // Tiny specular highlight along top edge of handle
+    roundRectPath(ctx, 52, -4, 15, 2.6, 1.3);
+    ctx.fillStyle = 'rgba(255, 200, 200, 0.35)';
+    ctx.fill();
+    ctx.restore();
+
+    // Brass pivot cap
+    const pGrad = ctx.createRadialGradient(-1, -1, 0.5, 0, 0, 4.5);
+    pGrad.addColorStop(0, '#F7E19C');
+    pGrad.addColorStop(1, '#A98A3A');
+    ctx.fillStyle = pGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Draw pivoting analog meter needle cleanly clipped to the white dial window */
+function drawMeterNeedle(
+  ctx: CanvasRenderingContext2D,
+  diagLeft: number,
+  diagTop: number,
+  scaleFactor: number,
+  spec: typeof VOLT_NEEDLE,
+  progress: number, // 0 = zero mark, 1 = straight-up middle
+): void {
+  const angle = spec.zeroAngle + (spec.midAngle - spec.zeroAngle) * progress;
+  const px = diagLeft + spec.pivotX * scaleFactor;
+  const py = diagTop + spec.pivotY * scaleFactor;
+  const tipX = px + Math.cos(angle) * spec.len * scaleFactor;
+  const tipY = py + Math.sin(angle) * spec.len * scaleFactor;
+
+  ctx.save();
+  try {
+    ctx.beginPath();
+    ctx.rect(
+      diagLeft + spec.clip.x * scaleFactor,
+      diagTop + spec.clip.y * scaleFactor,
+      spec.clip.w * scaleFactor,
+      spec.clip.h * scaleFactor,
+    );
+    ctx.clip();
+
+    // Tiny subtle shadow behind needle so it separates crisply from V / A letter
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.lineWidth = Math.max(2.5, 2.6 * scaleFactor);
+    ctx.beginPath();
+    ctx.moveTo(px + 1.5, py + 1.5);
+    ctx.lineTo(tipX + 1.5, tipY + 1.5);
+    ctx.stroke();
+
+    // Tapered dark crimson-charcoal needle body
+    const perpX = -Math.sin(angle) * 1.9 * scaleFactor;
+    const perpY = Math.cos(angle) * 1.9 * scaleFactor;
+    ctx.fillStyle = '#222630';
+    ctx.beginPath();
+    ctx.moveTo(px - perpX, py - perpY);
+    ctx.lineTo(px + perpX, py + perpY);
+    ctx.lineTo(tipX, tipY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bright crimson pointer tip accent for instant readability
+    const midX = px + (tipX - px) * 0.72;
+    const midY = py + (tipY - py) * 0.72;
+    ctx.strokeStyle = '#D91C2A';
+    ctx.lineWidth = Math.max(1.8, 1.7 * scaleFactor);
+    ctx.beginPath();
+    ctx.moveTo(midX, midY);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Draw luminous expanded soft golden incandescent glow on the bulb (no harsh ray lines) */
+function drawBulbGlow(
+  ctx: CanvasRenderingContext2D,
+  diagLeft: number,
+  diagTop: number,
+  scaleFactor: number,
+  intensity: number, // 0..1
+  timeSec: number,
+): void {
+  if (intensity <= 0.005) return;
+  const cx = diagLeft + BULB_CENTER.x * scaleFactor;
+  const cy = diagTop + BULB_CENTER.y * scaleFactor;
+  const shimmer = 1 + 0.03 * Math.sin(timeSec * 12);
+  const p = clamp01(intensity) * shimmer;
+
+  ctx.save();
+  try {
+    ctx.globalCompositeOperation = 'screen';
+
+    // Wide expanded soft ambient golden halo
+    const outerR = 178 * scaleFactor * (0.78 + 0.24 * intensity);
+    const outerGrad = ctx.createRadialGradient(cx, cy, 4 * scaleFactor, cx, cy, outerR);
+    outerGrad.addColorStop(0, `rgba(255, 248, 195, ${(0.95 * p).toFixed(3)})`);
+    outerGrad.addColorStop(0.2, `rgba(255, 224, 90, ${(0.76 * p).toFixed(3)})`);
+    outerGrad.addColorStop(0.45, `rgba(255, 196, 40, ${(0.42 * p).toFixed(3)})`);
+    outerGrad.addColorStop(0.72, `rgba(255, 178, 20, ${(0.16 * p).toFixed(3)})`);
+    outerGrad.addColorStop(1, 'rgba(255, 168, 0, 0)');
+    ctx.fillStyle = outerGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rich mid-range incandescent bloom
+    const midR = 88 * scaleFactor * (0.82 + 0.2 * intensity);
+    const midGrad = ctx.createRadialGradient(cx, cy, 2 * scaleFactor, cx, cy, midR);
+    midGrad.addColorStop(0, `rgba(255, 255, 232, ${(0.92 * Math.min(1, p)).toFixed(3)})`);
+    midGrad.addColorStop(0.42, `rgba(255, 235, 118, ${(0.68 * p).toFixed(3)})`);
+    midGrad.addColorStop(1, 'rgba(255, 200, 42, 0)');
+    ctx.fillStyle = midGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, midR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bright glowing bulb glass core
+    const innerR = 40 * scaleFactor;
+    const innerGrad = ctx.createRadialGradient(cx, cy, 1 * scaleFactor, cx, cy, innerR);
+    innerGrad.addColorStop(0, `rgba(255, 255, 250, ${(1.0 * Math.min(1, p)).toFixed(3)})`);
+    innerGrad.addColorStop(0.55, `rgba(255, 242, 145, ${(0.88 * p).toFixed(3)})`);
+    innerGrad.addColorStop(1, 'rgba(255, 210, 60, 0)');
+    ctx.fillStyle = innerGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+    ctx.fill();
+  } finally {
+    ctx.restore();
+  }
+}
+
+interface RoundedWirePt {
+  x: number;
+  y: number;
+  r?: number;
+}
+
+/** Trace a smooth wire path with circular rounded corners matching the PNG artwork (408x495 space) */
+function traceRoundedSourcePath(
+  ctx: CanvasRenderingContext2D,
+  diagLeft: number,
+  diagTop: number,
+  scaleFactor: number,
+  pts: ReadonlyArray<RoundedWirePt>,
+): void {
+  if (pts.length === 0) return;
+  const mx = (x: number) => diagLeft + x * scaleFactor;
+  const my = (y: number) => diagTop + y * scaleFactor;
+  ctx.beginPath();
+  ctx.moveTo(mx(pts[0].x), my(pts[0].y));
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    const next = pts[i + 1];
+    const maxR =
+      Math.min(
+        Math.hypot(curr.x - prev.x, curr.y - prev.y),
+        Math.hypot(next.x - curr.x, next.y - curr.y),
+      ) * 0.48;
+    const rad = Math.min(curr.r ?? 0, maxR);
+    if (rad > 0.25) {
+      ctx.arcTo(mx(curr.x), my(curr.y), mx(next.x), my(next.y), rad * scaleFactor);
+    } else {
+      ctx.lineTo(mx(curr.x), my(curr.y));
+    }
+  }
+  const last = pts[pts.length - 1];
+  ctx.lineTo(mx(last.x), my(last.y));
+}
+
+/** Draw animated light-green dashed conventional current flow hugging exact measured wire centerlines & rounded bends */
+function drawCurrentFlow(
+  ctx: CanvasRenderingContext2D,
+  diagLeft: number,
+  diagTop: number,
+  scaleFactor: number,
+  sliderX: number,
+  flowPhase: number,
+  brightness: number, // 0.55..1.0
+): void {
+  const mainSegments: ReadonlyArray<ReadonlyArray<RoundedWirePt>> = [
+    // PS (+) -> switch left -> across closed switch -> switch right -> ammeter (3)
+    [
+      { x: 180.0, y: 110 },
+      { x: 180.0, y: 137.5, r: 10 },
+      { x: 268.5, y: 137.5, r: 10 },
+      { x: 268.5, y: 104.5, r: 3 },
+      { x: 355.0, y: 104.5, r: 2 },
+      { x: 402.5, y: 104.5, r: 10 },
+      { x: 402.5, y: 275.5, r: 10 },
+      { x: 367.5, y: 275.5 },
+    ],
+    // Ammeter (-) -> rheostat upper-left -> slider P -> active right coil -> rheostat lower-right
+    [
+      { x: 246.5, y: 274.5 },
+      { x: 230.5, y: 274.5, r: 10 },
+      { x: 230.5, y: 376.0, r: 4 },
+      { x: sliderX, y: 376.0, r: 3 },
+      { x: sliderX, y: 405.0, r: 3 },
+      { x: 356.0, y: 405.0, r: 4 },
+      { x: 356.0, y: 430.0 },
+    ],
+    // Rheostat lower-right -> bulb bottom
+    [
+      { x: 356.0, y: 430.0 },
+      { x: 356.0, y: 489.5, r: 10 },
+      { x: 116.5, y: 489.5, r: 10 },
+      { x: 116.5, y: 452.0 },
+    ],
+    // Bulb left -> PS (-)
+    [
+      { x: 86.0, y: 429.5 },
+      { x: 2.5, y: 429.5, r: 9 },
+      { x: 2.5, y: 135.5, r: 9 },
+      { x: 146.5, y: 135.5, r: 10 },
+      { x: 146.5, y: 110.0 },
+    ],
+  ];
+
+  ctx.save();
+  try {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([14, 15]);
+    ctx.lineDashOffset = -flowPhase;
+
+    // 1. Soft light-green glowing halo underneath dashes (main series loop only)
+    ctx.strokeStyle = `rgba(120, 255, 145, ${(0.36 * brightness).toFixed(3)})`;
+    ctx.lineWidth = 10.5;
+    for (const seg of mainSegments) {
+      traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
+      ctx.stroke();
+    }
+
+    // 2. Crisp vivid light-green dashed current core
+    ctx.strokeStyle = `rgba(148, 255, 162, ${(0.96 * brightness).toFixed(3)})`;
+    ctx.lineWidth = 5.2;
+    for (const seg of mainSegments) {
+      traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
+      ctx.stroke();
+    }
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Measure exact width of a letter + slightly smaller subscript "e" (e.g., "Ue" or "Pe") */
+function measureSubscriptWidth(
+  ctx: CanvasRenderingContext2D,
+  base: string,
+  fontSize: number,
+): number {
+  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
+  const bw = ctx.measureText(base).width;
+  ctx.font = `700 ${Math.round(fontSize * 0.64)}px ${COMIC_FONT_FAMILY}`;
+  const ew = ctx.measureText('e').width;
+  return bw + ew * 0.92;
+}
+
+/** Draw crisp borderless white Comic Sans MS text with soft ambient shadow (no dark outline) */
+function drawOrangeText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  fontSize: number,
+  align: CanvasTextAlign = 'center',
+): void {
+  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(4, 14, 42, 0.38)';
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = activeFormulaColor;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/** Draw crisp orange base letter + subscript "e" (e.g., "Ue" or "Pe") centered at (cx, cy) */
+function drawOrangeSubscriptE(
+  ctx: CanvasRenderingContext2D,
+  base: string,
+  cx: number,
+  cy: number,
+  fontSize: number,
+): void {
+  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
+  const bw = ctx.measureText(base).width;
+  const subSize = fontSize * 0.64;
+  ctx.font = `700 ${Math.round(subSize)}px ${COMIC_FONT_FAMILY}`;
+  const ew = ctx.measureText('e').width;
+  const totalW = bw + ew * 0.92;
+  const startX = cx - totalW / 2;
+
+  drawOrangeText(ctx, base, startX + bw / 2, cy, fontSize, 'center');
+  drawOrangeText(ctx, 'e', startX + bw + ew * 0.42, cy + fontSize * 0.2, subSize, 'center');
+}
+
+/** Measure & draw orange "R₀" (0 subscript) centered at (cx, cy) */
+function measureR0Width(ctx: CanvasRenderingContext2D, fontSize: number): number {
+  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
+  const rw = ctx.measureText('R').width;
+  const subSize = fontSize * 0.62;
+  ctx.font = `700 ${Math.round(subSize)}px ${COMIC_FONT_FAMILY}`;
+  const zw = ctx.measureText('0').width;
+  return rw + zw * 0.9;
+}
+
+function drawOrangeR0(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  fontSize: number,
+): void {
+  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
+  const rw = ctx.measureText('R').width;
+  const subSize = fontSize * 0.62;
+  ctx.font = `700 ${Math.round(subSize)}px ${COMIC_FONT_FAMILY}`;
+  const zw = ctx.measureText('0').width;
+  const totalW = rw + zw * 0.9;
+  const startX = cx - totalW / 2;
+
+  drawOrangeText(ctx, 'R', startX + rw / 2, cy, fontSize, 'center');
+  drawOrangeText(ctx, '0', startX + rw + zw * 0.4, cy + fontSize * 0.22, subSize, 'center');
+}
+
+/** Measure & draw orange "U_{R₀}" (R0 subscript, with 0 slightly lower) centered at (cx, cy) */
+function measureUR0Width(ctx: CanvasRenderingContext2D, fontSize: number): number {
+  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
+  const uw = ctx.measureText('U').width;
+  const rSize = fontSize * 0.62;
+  ctx.font = `700 ${Math.round(rSize)}px ${COMIC_FONT_FAMILY}`;
+  const rw = ctx.measureText('R').width;
+  const zSize = fontSize * 0.45;
+  ctx.font = `700 ${Math.round(zSize)}px ${COMIC_FONT_FAMILY}`;
+  const zw = ctx.measureText('0').width;
+  return uw + rw * 0.92 + zw * 0.9;
+}
+
+function drawOrangeUR0(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  fontSize: number,
+): void {
+  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
+  const uw = ctx.measureText('U').width;
+  const rSize = fontSize * 0.62;
+  ctx.font = `700 ${Math.round(rSize)}px ${COMIC_FONT_FAMILY}`;
+  const rw = ctx.measureText('R').width;
+  const zSize = fontSize * 0.45;
+  ctx.font = `700 ${Math.round(zSize)}px ${COMIC_FONT_FAMILY}`;
+  const zw = ctx.measureText('0').width;
+  const totalW = uw + rw * 0.92 + zw * 0.9;
+  const startX = cx - totalW / 2;
+
+  drawOrangeText(ctx, 'U', startX + uw / 2, cy, fontSize, 'center');
+  drawOrangeText(ctx, 'R', startX + uw + rw * 0.42, cy + fontSize * 0.22, rSize, 'center');
+  drawOrangeText(
+    ctx,
+    '0',
+    startX + uw + rw * 0.92 + zw * 0.4,
+    cy + fontSize * 0.34,
+    zSize,
+    'center',
+  );
+}
+
+/** Measure horizontal width of the stacked fraction UR0 / R0 */
+function measureUR0FractionWidth(ctx: CanvasRenderingContext2D, numFontSize: number): number {
+  const numW = measureUR0Width(ctx, numFontSize);
+  const denW = measureR0Width(ctx, numFontSize * 0.94);
+  return Math.max(numW, denW) + 22;
+}
+
+/** Draw stacked orange Comic Sans MS fraction "UR0 / R0" centered vertically on the fraction bar at (cx, cy) */
+function drawOrangeUR0Fraction(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  numFontSize: number,
+): void {
+  const barW = measureUR0FractionWidth(ctx, numFontSize);
+  const barH = Math.max(6, numFontSize * 0.1);
+  const numY = cy - numFontSize * 0.64;
+  const denY = cy + numFontSize * 0.64;
+
+  // Numerator UR0
+  drawOrangeUR0(ctx, cx, numY, numFontSize);
+
+  // Borderless horizontal fraction bar with soft shadow
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.shadowColor = 'rgba(4, 14, 42, 0.38)';
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 2;
+  ctx.strokeStyle = activeFormulaColor;
+  ctx.lineWidth = barH;
+  ctx.beginPath();
+  ctx.moveTo(cx - barW / 2, cy);
+  ctx.lineTo(cx + barW / 2, cy);
+  ctx.stroke();
+  ctx.restore();
+
+  // Denominator R0
+  drawOrangeR0(ctx, cx, denY, numFontSize * 0.94);
+}
+
+/** Draw a progressive white cubic Bézier C-curve leader arrow matching the uploaded reference style */
+function drawWhiteCurvedArrow(
+  ctx: CanvasRenderingContext2D,
+  p0: { x: number; y: number },
+  p1: { x: number; y: number },
+  p2: { x: number; y: number },
+  p3: { x: number; y: number },
+  progress: number,
+  alpha = 1,
+): void {
+  const t = clamp01(progress);
+  if (t <= 0.01 || alpha <= 0.005) return;
+
+  // de Casteljau subdivision gives exact partial cubic curve 0..t
+  const lerpPt = (a: { x: number; y: number }, b: { x: number; y: number }) => ({
+    x: a.x + (b.x - a.x) * t,
+    y: a.y + (b.y - a.y) * t,
+  });
+  const q0 = lerpPt(p0, p1);
+  const q1 = lerpPt(p1, p2);
+  const q2 = lerpPt(p2, p3);
+  const r0 = lerpPt(q0, q1);
+  const r1 = lerpPt(q1, q2);
+  const end = lerpPt(r0, r1);
+
+  // Exact forward tangent direction of subdivided cubic Bézier (p0, q0, r0, end) at t
+  const tx = end.x - r0.x;
+  const ty = end.y - r0.y;
+  const angle = Math.hypot(tx, ty) > 0.001 ? Math.atan2(ty, tx) : Math.atan2(p1.y - p0.y, p1.x - p0.x);
+
+  ctx.save();
+  try {
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(4, 14, 42, 0.56)';
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 2;
+
+    // Slender pure white sweeping curve body
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 6.0;
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.bezierCurveTo(q0.x, q0.y, r0.x, r0.y, end.x, end.y);
+    ctx.stroke();
+
+    // Crisp open-chevron V-shaped arrowhead pointing smoothly into the target
+    const headLen = 28;
+    const headSpread = 0.56;
+    ctx.beginPath();
+    ctx.moveTo(
+      end.x - Math.cos(angle - headSpread) * headLen,
+      end.y - Math.sin(angle - headSpread) * headLen,
+    );
+    ctx.lineTo(end.x, end.y);
+    ctx.lineTo(
+      end.x - Math.cos(angle + headSpread) * headLen,
+      end.y - Math.sin(angle + headSpread) * headLen,
+    );
+    ctx.stroke();
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Draw live-operated circuit diagram (clean base + moving P slider + rotating switch + glowing bulb + needles) */
+function drawLiveCircuitDiagram(
+  ctx: CanvasRenderingContext2D,
+  diagram: HTMLImageElement,
+  centerX: number,
+  centerY: number,
+  drawW: number,
+  backingMode: DiagramBackingMode,
+  sliderX: number,
+  switchAngleRad: number,
+  bulbIntensity: number,
+  meterDeflectP: number,
+  flowPhase: number,
+  flowActive: boolean,
+  flowBrightness: number,
+  timeSec: number,
+  ammeterGone = false,
+  wireMergeP = 0,
+): void {
+  if (!isImageReady(diagram) || !(drawW > 0)) return;
+  const cache = getLiveCircuitCache(diagram);
+  const baseSource: CanvasImageSource = ammeterGone
+    ? getMaskedLiveBase(cache.cleanBase, wireMergeP)
+    : cache.cleanBase;
+  const drawH = drawW * (SRC_H / SRC_W);
+  const scaleFactor = drawW / SRC_W;
+  const diagLeft = centerX - drawW / 2;
+  const diagTop = centerY - drawH / 2;
+
+  const ammLeft = diagLeft + AMMETER_SRC.x * scaleFactor;
+  const ammTop = diagTop + AMMETER_SRC.y * scaleFactor;
+  const ammW = AMMETER_SRC.w * scaleFactor;
+  const ammH = AMMETER_SRC.h * scaleFactor;
+  const voltLeft = diagLeft + VOLTMETER_SRC.x * scaleFactor;
+  const voltTop = diagTop + VOLTMETER_SRC.y * scaleFactor;
+  const voltW = VOLTMETER_SRC.w * scaleFactor;
+  const voltH = VOLTMETER_SRC.h * scaleFactor;
+
+  ctx.save();
+  try {
+    if (backingMode === 'paper-card') {
+      const pad = 28 * (drawW / 680);
+      ctx.save();
+      ctx.shadowColor = 'rgba(5, 16, 48, 0.36)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      roundRectPath(ctx, diagLeft - pad, diagTop - pad, drawW + pad * 2, drawH + pad * 2, 24);
+      ctx.fillStyle = '#FBFDF9';
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.shadowColor = 'rgba(220, 236, 255, 0.44)';
+      ctx.shadowBlur = 12;
+      ctx.drawImage(baseSource, diagLeft, diagTop, drawW, drawH);
+      ctx.restore();
+    }
+
+    // 1. Base circuit diagram (static switch arm, static P slider, static zero needles removed; optional ammeter cutout + red wire merge)
+    ctx.drawImage(baseSource, diagLeft, diagTop, drawW, drawH);
+
+    // 2. Light-green dashed current flow along active wires (drawn neatly over dark/red wires)
+    if (flowActive) {
+      drawCurrentFlow(ctx, diagLeft, diagTop, scaleFactor, sliderX, flowPhase, flowBrightness);
+    }
+
+    // 3. Dynamic switch blade + red insulating handle (in source coords)
+    ctx.save();
+    ctx.translate(diagLeft, diagTop);
+    ctx.scale(scaleFactor, scaleFactor);
+    drawSwitchBlade(ctx, switchAngleRad);
+
+    // 4. Dynamic rheostat slider P
+    const sx = sliderX - RHEO_ORIG_X + RHEO_SPRITE_RECT.x;
+    ctx.drawImage(
+      cache.rheostatSlider,
+      sx,
+      RHEO_SPRITE_RECT.y,
+      RHEO_SPRITE_RECT.w,
+      RHEO_SPRITE_RECT.h,
+    );
+    ctx.restore();
+
+    // 5. Glowing bulb effect (bright normal glowing state)
+    drawBulbGlow(ctx, diagLeft, diagTop, scaleFactor, bulbIntensity, timeSec);
+
+    // 6. Enlarged bold Arial V and (while seated) A dial letters
+    drawBoldArialMeterGlyph(ctx, voltLeft, voltTop, voltW, voltH, 'V');
+    if (!ammeterGone) {
+      drawBoldArialMeterGlyph(ctx, ammLeft, ammTop, ammW, ammH, 'A');
+    }
+
+    // 7. Dynamic pivoting meter needles drawn on top of the dial face & V/A glyphs
+    drawMeterNeedle(ctx, diagLeft, diagTop, scaleFactor, VOLT_NEEDLE, meterDeflectP);
+    if (!ammeterGone) {
+      drawMeterNeedle(ctx, diagLeft, diagTop, scaleFactor, AMM_NEEDLE, meterDeflectP);
+    }
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Smoothly integrate current flow dash phase so speed accelerates cleanly with zero backward jumps */
+function computeFlowPhase(ext: number): number {
+  const start = EXT_SWITCH_CLOSE_END;
+  if (ext <= start) return 0;
+  const elapsed = ext - start;
+  const steps = Math.max(8, Math.min(60, Math.ceil(elapsed * 20)));
+  const dt = elapsed / steps;
+  let phase = 0;
+  for (let i = 0; i < steps; i++) {
+    const tMid = start + (i + 0.5) * dt;
+    const midP = easeInOutCubic(
+      clamp01((tMid - EXT_SLIDE_MID_START) / (EXT_SLIDE_MID_END - EXT_SLIDE_MID_START)),
+    );
+    const speedPxPerSec = 78 + 115 * midP;
+    phase += speedPxPerSec * dt;
+  }
+  return phase;
+}
+
+const NEW_SRC_W = 408;
+const NEW_SRC_H = 549;
+const NEW_RIGHT_VOLT_SRC = { x: 251, y: 194, w: 111, h: 110 };
+const DARK_WIRE_COLOR = '#2A0202';
+const RED_WIRE_COLOR = '#CC0000';
+
+// Phase 9 live dual-voltmeter geometry (exact measured coordinates in 408 x 549 uploaded PNG)
+const DUAL_RHEO_ORIG_X = 289.5;
+const DUAL_RHEO_LEFT_X = 266;
+const DUAL_RHEO_MID_X = 304;
+const DUAL_RHEO_RIGHT_X = 336;
+const DUAL_RHEO_SPRITE_RECT = { x: 271, y: 418, w: 38, h: 52 };
+const DUAL_BULB_CENTER = { x: 114.5, y: 444.5 };
+const DUAL_RIGHT_VOLT_NEEDLE: typeof VOLT_NEEDLE = {
+  pivotX: 306.5,
+  pivotY: 282,
+  zeroAngle: (-124 * Math.PI) / 180,
+  midAngle: (-90 * Math.PI) / 180,
+  len: 56,
+  clip: { x: 260, y: 206, w: 92, h: 54 },
+};
+
+let dualLiveCircuitCache: LiveCircuitCache | null = null;
+
+function getDualLiveCircuitCache(dualDiagram: HTMLImageElement): LiveCircuitCache {
+  if (dualLiveCircuitCache && dualLiveCircuitCache.img === dualDiagram) {
+    return dualLiveCircuitCache;
+  }
+
+  // 1. Extract clean P slider sprite from 408 x 549 dual-voltmeter PNG
+  const sliderCanvas = document.createElement('canvas');
+  sliderCanvas.width = DUAL_RHEO_SPRITE_RECT.w;
+  sliderCanvas.height = DUAL_RHEO_SPRITE_RECT.h;
+  const sctx = sliderCanvas.getContext('2d', { willReadFrequently: true });
+  if (sctx) {
+    sctx.drawImage(
+      dualDiagram,
+      DUAL_RHEO_SPRITE_RECT.x,
+      DUAL_RHEO_SPRITE_RECT.y,
+      DUAL_RHEO_SPRITE_RECT.w,
+      DUAL_RHEO_SPRITE_RECT.h,
+      0,
+      0,
+      DUAL_RHEO_SPRITE_RECT.w,
+      DUAL_RHEO_SPRITE_RECT.h,
+    );
+    const sImg = sctx.getImageData(0, 0, DUAL_RHEO_SPRITE_RECT.w, DUAL_RHEO_SPRITE_RECT.h);
+    const sd = sImg.data;
+    for (let y = 0; y < DUAL_RHEO_SPRITE_RECT.h; y++) {
+      const sy = DUAL_RHEO_SPRITE_RECT.y + y;
+      for (let x = 0; x < DUAL_RHEO_SPRITE_RECT.w; x++) {
+        const sx = DUAL_RHEO_SPRITE_RECT.x + x;
+        const i = (y * DUAL_RHEO_SPRITE_RECT.w + x) * 4;
+        const a = sd[i + 3];
+        if (a < 25) continue;
+        // Exact measured head (y:419..441, x:273..307) & leg (y:442..467, x:283..297)
+        const inHead = sy >= 419 && sy <= 441 && sx >= 273 && sx <= 307;
+        const inLeg = sy >= 442 && sy <= 467 && sx >= 283 && sx <= 297;
+        const r = sd[i];
+        const g = sd[i + 1];
+        const b = sd[i + 2];
+        const isSliderTint = (b > r - 6 && b >= g - 4) || (sy >= 453 && sy <= 461 && sx >= 286 && sx <= 294);
+        if (
+          (!inHead && !inLeg) ||
+          (sy >= 428 && sy <= 435 && (sx < 274 || sx > 306)) ||
+          (!isSliderTint && r > 125 && g > 95 && b < 110)
+        ) {
+          sd[i + 3] = 0;
+        }
+      }
+    }
+    sctx.putImageData(sImg, 0, 0);
+  }
+
+  // 2. Build clean 408 x 549 base with open switch blade, P slider, and both zero needles removed
+  const baseCanvas = document.createElement('canvas');
+  baseCanvas.width = NEW_SRC_W;
+  baseCanvas.height = NEW_SRC_H;
+  const bctx = baseCanvas.getContext('2d', { willReadFrequently: true });
+  if (bctx) {
+    bctx.drawImage(dualDiagram, 0, 0, NEW_SRC_W, NEW_SRC_H);
+
+    // (a) Erase raised open switch blade + red handle cleanly
+    bctx.clearRect(284, 52, 66, 38);
+    bctx.clearRect(284, 89, 17, 6);
+
+    // (b) Patch out original P slider using clean adjacent uniform coil/rod slice (x=316..340)
+    bctx.clearRect(272, 418, 36, 52);
+    bctx.drawImage(dualDiagram, 316, 418, 22, 52, 272, 418, 22, 52);
+    bctx.drawImage(dualDiagram, 316, 418, 18, 52, 292, 418, 18, 52);
+
+    // (c) Erase static zero-pointing needles on both left & right voltmeters
+    const imgData = bctx.getImageData(0, 0, NEW_SRC_W, NEW_SRC_H);
+    const d = imgData.data;
+
+    const eraseNeedle = (
+      x0: number,
+      y0: number,
+      x1: number,
+      y1: number,
+      minX: number,
+      maxX: number,
+      minY: number,
+      maxY: number,
+      bg: [number, number, number],
+      keepZeroNumeral?: { xMax: number; yMax: number },
+    ) => {
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          if (keepZeroNumeral && x <= keepZeroNumeral.xMax && y <= keepZeroNumeral.yMax) continue;
+          const dist = distPointToSeg(x, y, x0, y0, x1, y1);
+          if (dist > 2.35) continue;
+          const idx = (y * NEW_SRC_W + x) * 4;
+          const r = d[idx];
+          const g = d[idx + 1];
+          const b = d[idx + 2];
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          if (maxC < 228 && maxC - minC < 32) {
+            d[idx] = bg[0];
+            d[idx + 1] = bg[1];
+            d[idx + 2] = bg[2];
+          }
+        }
+      }
+    };
+
+    eraseNeedle(89, 236, 105.5, 260, 86, 110, 234, 261, [241, 244, 251], { xMax: 91, yMax: 242 });
+    eraseNeedle(275, 235, 291.5, 259, 272, 296, 233, 260, [241, 244, 251], { xMax: 277, yMax: 241 });
+
+    bctx.putImageData(imgData, 0, 0);
+  }
+
+  dualLiveCircuitCache = {
+    img: dualDiagram,
+    cleanBase: baseCanvas,
+    rheostatSlider: sliderCanvas,
+  };
+  return dualLiveCircuitCache;
+}
+
+/** Draw luminous expanded soft golden incandescent glow on the bulb in the dual-voltmeter layout */
+function drawDualBulbGlow(
+  ctx: CanvasRenderingContext2D,
+  diagLeft: number,
+  diagTop: number,
+  scaleFactor: number,
+  intensity: number,
+  timeSec: number,
+): void {
+  if (intensity <= 0.005) return;
+  const cx = diagLeft + DUAL_BULB_CENTER.x * scaleFactor;
+  const cy = diagTop + DUAL_BULB_CENTER.y * scaleFactor;
+  const shimmer = 1 + 0.03 * Math.sin(timeSec * 12);
+  const p = clamp01(intensity) * shimmer;
+
+  ctx.save();
+  try {
+    ctx.globalCompositeOperation = 'screen';
+
+    const outerR = 178 * scaleFactor * (0.78 + 0.24 * intensity);
+    const outerGrad = ctx.createRadialGradient(cx, cy, 4 * scaleFactor, cx, cy, outerR);
+    outerGrad.addColorStop(0, `rgba(255, 248, 195, ${(0.95 * p).toFixed(3)})`);
+    outerGrad.addColorStop(0.2, `rgba(255, 224, 90, ${(0.76 * p).toFixed(3)})`);
+    outerGrad.addColorStop(0.45, `rgba(255, 196, 40, ${(0.42 * p).toFixed(3)})`);
+    outerGrad.addColorStop(0.72, `rgba(255, 178, 20, ${(0.16 * p).toFixed(3)})`);
+    outerGrad.addColorStop(1, 'rgba(255, 168, 0, 0)');
+    ctx.fillStyle = outerGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.fill();
+
+    const midR = 88 * scaleFactor * (0.82 + 0.2 * intensity);
+    const midGrad = ctx.createRadialGradient(cx, cy, 2 * scaleFactor, cx, cy, midR);
+    midGrad.addColorStop(0, `rgba(255, 255, 232, ${(0.92 * Math.min(1, p)).toFixed(3)})`);
+    midGrad.addColorStop(0.42, `rgba(255, 235, 118, ${(0.68 * p).toFixed(3)})`);
+    midGrad.addColorStop(1, 'rgba(255, 200, 42, 0)');
+    ctx.fillStyle = midGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, midR, 0, Math.PI * 2);
+    ctx.fill();
+
+    const innerR = 40 * scaleFactor;
+    const innerGrad = ctx.createRadialGradient(cx, cy, 1 * scaleFactor, cx, cy, innerR);
+    innerGrad.addColorStop(0, `rgba(255, 255, 250, ${(1.0 * Math.min(1, p)).toFixed(3)})`);
+    innerGrad.addColorStop(0.55, `rgba(255, 242, 145, ${(0.88 * p).toFixed(3)})`);
+    innerGrad.addColorStop(1, 'rgba(255, 210, 60, 0)');
+    ctx.fillStyle = innerGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+    ctx.fill();
+  } finally {
+    ctx.restore();
+  }
+}
+
+/**
+ * Draw animated light-green dashed conventional current flow on the MAIN SERIES LOOP ONLY
+ * of the 408 x 549 dual-voltmeter circuit (strictly NO current on either voltmeter's parallel wires).
+ */
+function drawDualCurrentFlow(
+  ctx: CanvasRenderingContext2D,
+  diagLeft: number,
+  diagTop: number,
+  scaleFactor: number,
+  sliderX: number,
+  flowPhase: number,
+  brightness: number,
+): void {
+  const mainSegments: ReadonlyArray<ReadonlyArray<RoundedWirePt>> = [
+    // PS (+) -> switch -> far right -> fixed resistor right
+    [
+      { x: 180.0, y: 110 },
+      { x: 180.0, y: 137.5, r: 10 },
+      { x: 268.5, y: 137.5, r: 10 },
+      { x: 268.5, y: 104.5, r: 3 },
+      { x: 355.0, y: 104.5, r: 2 },
+      { x: 402.5, y: 104.5, r: 10 },
+      { x: 402.5, y: 356.5, r: 10 },
+      { x: 356.0, y: 356.5 },
+    ],
+    // Fixed resistor left -> rheostat upper-left -> slider P -> right coil -> rheostat lower-right
+    [
+      { x: 258.0, y: 357.0 },
+      { x: 230.5, y: 357.0, r: 10 },
+      { x: 230.5, y: 430.5, r: 4 },
+      { x: sliderX, y: 430.5, r: 3 },
+      { x: sliderX, y: 460.0, r: 3 },
+      { x: 353.5, y: 460.0, r: 4 },
+      { x: 353.5, y: 488.0 },
+    ],
+    // Rheostat lower-right -> bulb bottom
+    [
+      { x: 353.5, y: 488.0 },
+      { x: 353.5, y: 543.5, r: 10 },
+      { x: 113.5, y: 543.5, r: 10 },
+      { x: 113.5, y: 514.0 },
+    ],
+    // Bulb left -> far left -> PS (-) (NO voltmeter parallel branch!)
+    [
+      { x: 82.0, y: 488.0 },
+      { x: 2.5, y: 488.0, r: 9 },
+      { x: 2.5, y: 135.5, r: 9 },
+      { x: 146.5, y: 135.5, r: 10 },
+      { x: 146.5, y: 110.0 },
+    ],
+  ];
+
+  ctx.save();
+  try {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([14, 15]);
+    ctx.lineDashOffset = -flowPhase;
+
+    // Soft light-green glowing halo underneath dashes (main series loop only)
+    ctx.strokeStyle = `rgba(120, 255, 145, ${(0.36 * brightness).toFixed(3)})`;
+    ctx.lineWidth = 10.5;
+    for (const seg of mainSegments) {
+      traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
+      ctx.stroke();
+    }
+
+    // Crisp vivid light-green dashed current core
+    ctx.strokeStyle = `rgba(148, 255, 162, ${(0.96 * brightness).toFixed(3)})`;
+    ctx.lineWidth = 5.2;
+    for (const seg of mainSegments) {
+      traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
+      ctx.stroke();
+    }
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Smoothly integrate Phase 9 current flow dash phase so speed accelerates smoothly with zero jumps */
+function computeDualFlowPhase(ext: number): number {
+  const start = EXT_R6_SWITCH_CLOSE_END;
+  if (ext <= start) return 0;
+  const elapsed = ext - start;
+  const steps = Math.max(8, Math.min(80, Math.ceil(elapsed * 20)));
+  const dt = elapsed / steps;
+  let phase = 0;
+  for (let i = 0; i < steps; i++) {
+    const tMid = start + (i + 0.5) * dt;
+    const midP = easeInOutCubic(
+      clamp01((tMid - EXT_R6_SLIDE_MID_START) / (EXT_R6_SLIDE_MID_END - EXT_R6_SLIDE_MID_START)),
+    );
+    const rightP = easeInOutCubic(
+      clamp01((tMid - EXT_R6_SLIDE_RIGHT_START) / (EXT_R6_SLIDE_RIGHT_END - EXT_R6_SLIDE_RIGHT_START)),
+    );
+    const speedPxPerSec = 78 + 80 * midP + 55 * rightP;
+    phase += speedPxPerSec * dt;
+  }
+  return phase;
+}
+
+/** Draw live-operated dual-voltmeter circuit diagram (clean base + switch + slider P + main-loop-only current + bulb glow + both needles) */
+function drawDualLiveCircuitDiagram(
+  ctx: CanvasRenderingContext2D,
+  dualDiagram: HTMLImageElement,
+  diagLeft: number,
+  diagTop: number,
+  drawW: number,
+  backingMode: DiagramBackingMode,
+  sliderX: number,
+  switchAngleRad: number,
+  bulbIntensity: number,
+  meterDeflectP: number,
+  flowPhase: number,
+  flowActive: boolean,
+  flowBrightness: number,
+  timeSec: number,
+): void {
+  if (!isImageReady(dualDiagram) || !(drawW > 0)) return;
+  const cache = getDualLiveCircuitCache(dualDiagram);
+  const scaleFactor = drawW / NEW_SRC_W;
+  const drawH = NEW_SRC_H * scaleFactor;
+
+  ctx.save();
+  try {
+    if (backingMode === 'paper-card') {
+      const pad = 28 * (drawW / 680);
+      ctx.save();
+      ctx.shadowColor = 'rgba(5, 16, 48, 0.36)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      roundRectPath(ctx, diagLeft - pad, diagTop - pad, drawW + pad * 2, drawH + pad * 2, 24);
+      ctx.fillStyle = '#FBFDF9';
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.shadowColor = 'rgba(220, 236, 255, 0.44)';
+      ctx.shadowBlur = 12;
+      ctx.drawImage(cache.cleanBase, diagLeft, diagTop, drawW, drawH);
+      ctx.restore();
+    }
+
+    // 1. Clean base diagram
+    ctx.drawImage(cache.cleanBase, diagLeft, diagTop, drawW, drawH);
+
+    // 2. Main-series-loop-only light-green dashed current flow (NO voltmeter parallel branches)
+    if (flowActive) {
+      drawDualCurrentFlow(ctx, diagLeft, diagTop, scaleFactor, sliderX, flowPhase, flowBrightness);
+    }
+
+    // 3. Dynamic switch blade & sliding rheostat P
+    ctx.save();
+    ctx.translate(diagLeft, diagTop);
+    ctx.scale(scaleFactor, scaleFactor);
+    drawSwitchBlade(ctx, switchAngleRad);
+
+    const sx = sliderX - DUAL_RHEO_ORIG_X + DUAL_RHEO_SPRITE_RECT.x;
+    ctx.drawImage(
+      cache.rheostatSlider,
+      sx,
+      DUAL_RHEO_SPRITE_RECT.y,
+      DUAL_RHEO_SPRITE_RECT.w,
+      DUAL_RHEO_SPRITE_RECT.h,
+    );
+    ctx.restore();
+
+    // 4. Expanded soft ray-free golden incandescent bulb glow
+    drawDualBulbGlow(ctx, diagLeft, diagTop, scaleFactor, bulbIntensity, timeSec);
+
+    // 5. Enlarged bold Arial V glyphs inside both voltmeters
+    drawBoldArialMeterGlyph(
+      ctx,
+      diagLeft + VOLTMETER_SRC.x * scaleFactor,
+      diagTop + VOLTMETER_SRC.y * scaleFactor,
+      VOLTMETER_SRC.w * scaleFactor,
+      VOLTMETER_SRC.h * scaleFactor,
+      'V',
+    );
+    drawBoldArialMeterGlyph(
+      ctx,
+      diagLeft + NEW_RIGHT_VOLT_SRC.x * scaleFactor,
+      diagTop + NEW_RIGHT_VOLT_SRC.y * scaleFactor,
+      NEW_RIGHT_VOLT_SRC.w * scaleFactor,
+      NEW_RIGHT_VOLT_SRC.h * scaleFactor,
+      'V',
+    );
+
+    // 6. Dynamic pivoting needles on both voltmeters
+    drawMeterNeedle(ctx, diagLeft, diagTop, scaleFactor, VOLT_NEEDLE, meterDeflectP);
+    drawMeterNeedle(ctx, diagLeft, diagTop, scaleFactor, DUAL_RIGHT_VOLT_NEEDLE, meterDeflectP);
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Draws the final uploaded dual-voltmeter 伏阻法 circuit diagram with crisp bold Arial V letters on both meters */
+function drawDualVoltFinalDiagram(
+  ctx: CanvasRenderingContext2D,
+  dualDiagram: HTMLImageElement,
+  diagLeft: number,
+  diagTop: number,
+  drawW: number,
+  backingMode: DiagramBackingMode,
+): void {
+  if (!isImageReady(dualDiagram) || !(drawW > 0)) return;
+  const scaleFactor = drawW / NEW_SRC_W;
+  const drawH = NEW_SRC_H * scaleFactor;
+
+  ctx.save();
+  try {
+    if (backingMode === 'paper-card') {
+      const pad = 28 * (drawW / 680);
+      ctx.save();
+      ctx.shadowColor = 'rgba(5, 16, 48, 0.36)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      roundRectPath(ctx, diagLeft - pad, diagTop - pad, drawW + pad * 2, drawH + pad * 2, 24);
+      ctx.fillStyle = '#FBFDF9';
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.shadowColor = 'rgba(220, 236, 255, 0.44)';
+      ctx.shadowBlur = 12;
+      ctx.drawImage(dualDiagram, diagLeft, diagTop, drawW, drawH);
+      ctx.restore();
+    }
+    ctx.drawImage(dualDiagram, diagLeft, diagTop, drawW, drawH);
+
+    // Crisp bold Arial V inside both voltmeters
+    drawBoldArialMeterGlyph(
+      ctx,
+      diagLeft + VOLTMETER_SRC.x * scaleFactor,
+      diagTop + VOLTMETER_SRC.y * scaleFactor,
+      VOLTMETER_SRC.w * scaleFactor,
+      VOLTMETER_SRC.h * scaleFactor,
+      'V',
+    );
+    drawBoldArialMeterGlyph(
+      ctx,
+      diagLeft + NEW_RIGHT_VOLT_SRC.x * scaleFactor,
+      diagTop + NEW_RIGHT_VOLT_SRC.y * scaleFactor,
+      NEW_RIGHT_VOLT_SRC.w * scaleFactor,
+      NEW_RIGHT_VOLT_SRC.h * scaleFactor,
+      'V',
+    );
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Smoothly shifts bulb, rheostat, and resistor wires downward from the 408x495 layout into the 408x549 dual-voltmeter layout */
+function drawDualVoltMorphDiagram(
+  ctx: CanvasRenderingContext2D,
+  dualDiagram: HTMLImageElement,
+  diagLeft: number,
+  diagTop: number,
+  drawW: number,
+  shiftP: number, // 0 = old positions, 1 = new uploaded PNG positions
+  v2WireP: number, // 0 = no right-voltmeter wires, 1 = fully connected to resistor
+): void {
+  if (!isImageReady(dualDiagram) || !(drawW > 0)) return;
+  const sf = drawW / NEW_SRC_W;
+
+  const bulbWireY = 429.5 + (488.5 - 429.5) * shiftP;
+  const bulbBotX = 116.5 + (113.5 - 116.5) * shiftP;
+  const bulbRightVertX = 196.5 + (193.5 - 196.5) * shiftP;
+  const resY = 274.68 + (356.5 - 274.68) * shiftP;
+  const rheoTopY = 376.0 + (432.5 - 376.0) * shiftP;
+  const rheoRightX = 356.0 + (353.5 - 356.0) * shiftP;
+  const botWireY = 489.5 + (543.5 - 489.5) * shiftP;
+  const bulbDy = -59.0 * (1 - shiftP);
+  const rheoDy = -56.5 * (1 - shiftP);
+
+  ctx.save();
+  try {
+    ctx.translate(diagLeft, diagTop);
+    ctx.scale(sf, sf);
+
+    // 1. Dynamic rounded wires underneath components
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = WIRE_STROKE_W;
+
+    const strokePts = (pts: ReadonlyArray<RoundedWirePt>, color: string) => {
+      ctx.strokeStyle = color;
+      traceRoundedSourcePath(ctx, 0, 0, 1, pts);
+      ctx.stroke();
+    };
+
+    // Far-left dark wire from PS (-) down to bulb left
+    strokePts(
+      [
+        { x: 2.5, y: 188 },
+        { x: 2.5, y: bulbWireY, r: 9 },
+        { x: 92, y: bulbWireY },
+      ],
+      DARK_WIRE_COLOR,
+    );
+    // Left voltmeter (-) dark wire down to bulb left wire
+    strokePts(
+      [
+        { x: 65, y: 274 },
+        { x: 42.5, y: 274, r: 9 },
+        { x: 42.5, y: bulbWireY },
+      ],
+      DARK_WIRE_COLOR,
+    );
+    // Left voltmeter (15) red wire down to bulb right
+    strokePts(
+      [
+        { x: 175, y: 274 },
+        { x: bulbRightVertX, y: 274, r: 9 },
+        { x: bulbRightVertX, y: bulbWireY, r: 9 },
+        { x: 128, y: bulbWireY },
+      ],
+      RED_WIRE_COLOR,
+    );
+    // Far-right red wire down to moving resistor right
+    strokePts(
+      [
+        { x: 402.5, y: 188 },
+        { x: 402.5, y: resY, r: 9 },
+        { x: 350, y: resY },
+      ],
+      RED_WIRE_COLOR,
+    );
+    // Resistor left dark wire down to moving rheostat upper-left terminal
+    strokePts(
+      [
+        { x: 262, y: resY },
+        { x: 230.5, y: resY, r: 9 },
+        { x: 230.5, y: rheoTopY + 12 },
+      ],
+      DARK_WIRE_COLOR,
+    );
+    // Bottom dark wire connecting bulb bottom & rheostat lower-right
+    strokePts(
+      [
+        { x: bulbBotX, y: bulbWireY + 26 },
+        { x: bulbBotX, y: botWireY, r: 9 },
+        { x: rheoRightX, y: botWireY, r: 9 },
+        { x: rheoRightX, y: rheoTopY + 86 },
+      ],
+      DARK_WIRE_COLOR,
+    );
+
+    // Growing parallel wires from newly landed right voltmeter down to fixed resistor
+    if (v2WireP > 0.01) {
+      const endY = 274 + (356.5 - 274) * v2WireP;
+      const leftPts: RoundedWirePt[] = [
+        { x: 252, y: 274 },
+        { x: 232.5, y: 274, r: 9 },
+        { x: 232.5, y: endY, r: v2WireP > 0.85 ? 9 : 0 },
+      ];
+      if (v2WireP > 0.85) {
+        const reach = (v2WireP - 0.85) / 0.15;
+        leftPts.push({ x: 232.5 + (258 - 232.5) * reach, y: 356.5 });
+      }
+      strokePts(leftPts, DARK_WIRE_COLOR);
+
+      const rightPts: RoundedWirePt[] = [
+        { x: 360, y: 274 },
+        { x: 372.5, y: 274, r: 9 },
+        { x: 372.5, y: endY, r: v2WireP > 0.85 ? 9 : 0 },
+      ];
+      if (v2WireP > 0.85) {
+        const reach = (v2WireP - 0.85) / 0.15;
+        rightPts.push({ x: 372.5 + (356 - 372.5) * reach, y: 356.5 });
+      }
+      strokePts(rightPts, RED_WIRE_COLOR);
+    }
+    ctx.restore();
+
+    // 2. Stationary top slice (power supply, switch, upper wires) + left voltmeter
+    ctx.drawImage(dualDiagram, 0, 0, NEW_SRC_W, 192, 0, 0, NEW_SRC_W, 192);
+    ctx.drawImage(dualDiagram, 58, 192, 126, 116, 58, 192, 126, 116);
+    drawBoldArialMeterGlyph(
+      ctx,
+      VOLTMETER_SRC.x,
+      VOLTMETER_SRC.y,
+      VOLTMETER_SRC.w,
+      VOLTMETER_SRC.h,
+      'V',
+    );
+
+    // 3. Sliding bulb sprite (cropped cleanly from uploaded PNG, zero stray wires)
+    ctx.drawImage(dualDiagram, 75, 408, 84, 113, 75, 408 + bulbDy, 84, 113);
+
+    // 4. Sliding rheostat sprite (cropped cleanly from uploaded PNG)
+    ctx.drawImage(dualDiagram, 216, 420, 182, 115, 216, 420 + rheoDy, 182, 115);
+  } finally {
+    ctx.restore();
+  }
+}
+
 /** Draws a full 1080x1920 frame for Part 2 */
 export function drawPart2Frame(
   ctx: CanvasRenderingContext2D,
@@ -733,6 +2478,7 @@ export function drawPart2Frame(
   part1BakedTitle?: BakedBoilFrames,
 ): void {
   // Always normalize core canvas state before painting a frame
+  activeFormulaColor = part2Config.letterColorMode === 'white' ? '#FFFFFF' : '#FFD400';
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
@@ -904,23 +2650,20 @@ export function drawPart2Frame(
       );
     }
 
-    // Right orange-yellow tray slides in smoothly as the circuit clears the right half
-    const trayP = easeOutCubic(clamp01((moveRaw - 0.18) / 0.82));
-    if (trayP > 0.001) {
-      ctx.save();
-      ctx.globalAlpha = trayP;
-      ctx.translate((1 - trayP) * 90, 0);
-      drawSimpleTrayFill(ctx);
-      drawSimpleTrayBorder(ctx);
-      ctx.restore();
-    }
-
     drawCrossfadedTitle(ctx, part1Baked, bakedTitle, titleConfig, timeSec, 1);
     return;
   }
 
-  // --- Phase 3: Continue original Part 2 animation seamlessly from old t=0.5s onward ---
-  const ammLeft = targetDiagLeft + AMMETER_SRC.x * targetScaleFactor;
+  // --- Phase 3 & 4: Original Part 2 sequence + extended reverse & live-circuit sequence ---
+  const ext0 = getExtStartSec(part2Config);
+  const ext = timeSec - ext0;
+  const inExtended = ext >= 0;
+
+  // Keep circuit diagram stationary in its left position throughout the extended sequence
+  const liveDiagCenterX = targetDiagCenterX;
+  const liveDiagLeft = targetDiagLeft;
+
+  const ammLeft = liveDiagLeft + AMMETER_SRC.x * targetScaleFactor;
   const ammTopBase = targetDiagTop + AMMETER_SRC.y * targetScaleFactor;
   const ammW = AMMETER_SRC.w * targetScaleFactor;
   const ammH = AMMETER_SRC.h * targetScaleFactor;
@@ -935,31 +2678,231 @@ export function drawPart2Frame(
     ? resW * (assets.resistor.naturalHeight / assets.resistor.naturalWidth)
     : 56;
 
-  // 2. Draw Left Circuit Diagram (already settled at alpha=1, offsetY=0)
-  // Once ammeter flies out (~5.5s at default timing), extend both wire ends into one continuous red wire
-  // and smoothly transition the left dark wire down to the rheostat into the exact same red.
-  const ammeterGone = oldTime >= T_FLY_START;
+  // Ammeter presence & wire merge progress (forward -> reverse -> repeat removal in Phase 5)
   const T_WIRE_MERGE_START = 1.25;
   const T_WIRE_MERGE_DUR = 0.65;
-  const wireMergeP = ammeterGone
-    ? easeInOutCubic(clamp01((oldTime - T_WIRE_MERGE_START) / T_WIRE_MERGE_DUR))
-    : 0;
-  if (isImageReady(assets.diagram)) {
-    drawCircuitDiagram(
-      ctx,
-      assets.diagram,
-      targetDiagCenterX,
-      targetDiagCenterY,
-      targetDrawW,
-      part2Config.backingMode,
-      1,
-      ammeterGone,
-      wireMergeP,
+  let ammeterGone: boolean;
+  let wireMergeP: number;
+  if (!inExtended) {
+    ammeterGone = oldTime >= T_FLY_START;
+    wireMergeP = ammeterGone
+      ? easeInOutCubic(clamp01((oldTime - T_WIRE_MERGE_START) / T_WIRE_MERGE_DUR))
+      : 0;
+  } else if (ext < EXT_AMM_FLY_END) {
+    ammeterGone = true;
+    wireMergeP =
+      ext < EXT_AMM_FLY_START
+        ? 1
+        : 1 - easeInOutCubic(clamp01((ext - EXT_AMM_FLY_START) / (EXT_AMM_FLY_END - EXT_AMM_FLY_START)));
+  } else if (ext >= EXT_R3_WIRE_UNMERGE_START) {
+    // Phase 6: restore exact original ammeter wire connections (left dark wire + right red wire) for the fixed resistor
+    ammeterGone = true;
+    wireMergeP =
+      1 -
+      easeInOutCubic(
+        clamp01(
+          (ext - EXT_R3_WIRE_UNMERGE_START) / (EXT_R3_WIRE_UNMERGE_END - EXT_R3_WIRE_UNMERGE_START),
+        ),
+      );
+  } else if (ext >= EXT_R2_AMM_FLY_START) {
+    ammeterGone = true;
+    wireMergeP = easeInOutCubic(
+      clamp01((ext - EXT_R2_WIRE_MERGE_START) / (EXT_R2_WIRE_MERGE_END - EXT_R2_WIRE_MERGE_START)),
     );
+  } else {
+    ammeterGone = false;
+    wireMergeP = 0;
   }
 
-  // 3. Draw Simple Orange-Yellow Rounded Box Fill
-  const tray = drawSimpleTrayFill(ctx);
+  // Switch, rheostat slider, bulb glow, needles, and current flow (active once reverse finishes)
+  const inLiveCircuit = inExtended && ext >= EXT_TRAY_OUT_END - 0.35;
+  const inDualVoltMorph =
+    inExtended && ext >= EXT_R4_START && ext < EXT_R4_V2_WIRE_END && isImageReady(assets.dualVoltDiagram);
+  const inDualVoltFinal =
+    inExtended &&
+    ext >= EXT_R4_V2_WIRE_END &&
+    ext < EXT_R6_START &&
+    isImageReady(assets.dualVoltDiagram);
+  const inDualLiveCircuit =
+    inExtended && ext >= EXT_R6_START && isImageReady(assets.dualVoltDiagram);
+
+  // 2. Draw Circuit Diagram (static/masked -> live animated -> Phase 7 downward morph -> dual-voltmeter PNG -> Phase 9 live dual-voltmeter)
+  if (inDualLiveCircuit && isImageReady(assets.dualVoltDiagram)) {
+    // Rheostat P: orig (289.5) -> left (266) -> mid (304) -> right (336)
+    const r6LeftP = easeInOutCubic(
+      clamp01((ext - EXT_R6_SLIDE_LEFT_START) / (EXT_R6_SLIDE_LEFT_END - EXT_R6_SLIDE_LEFT_START)),
+    );
+    const r6MidP = easeInOutCubic(
+      clamp01((ext - EXT_R6_SLIDE_MID_START) / (EXT_R6_SLIDE_MID_END - EXT_R6_SLIDE_MID_START)),
+    );
+    const r6RightP = easeInOutCubic(
+      clamp01((ext - EXT_R6_SLIDE_RIGHT_START) / (EXT_R6_SLIDE_RIGHT_END - EXT_R6_SLIDE_RIGHT_START)),
+    );
+    let dualSliderX: number;
+    if (ext < EXT_R6_SLIDE_MID_START) {
+      dualSliderX = DUAL_RHEO_ORIG_X + (DUAL_RHEO_LEFT_X - DUAL_RHEO_ORIG_X) * r6LeftP;
+    } else if (ext < EXT_R6_SLIDE_RIGHT_START) {
+      dualSliderX = DUAL_RHEO_LEFT_X + (DUAL_RHEO_MID_X - DUAL_RHEO_LEFT_X) * r6MidP;
+    } else {
+      dualSliderX = DUAL_RHEO_MID_X + (DUAL_RHEO_RIGHT_X - DUAL_RHEO_MID_X) * r6RightP;
+    }
+
+    // Switch blade closes smoothly (-35.7 deg -> 0 deg)
+    const r6CloseP = easeInOutCubic(
+      clamp01((ext - EXT_R6_SWITCH_CLOSE_START) / (EXT_R6_SWITCH_CLOSE_END - EXT_R6_SWITCH_CLOSE_START)),
+    );
+    const dualSwitchAngleRad = ((-35.7 * Math.PI) / 180) * (1 - r6CloseP);
+
+    // Main-loop-only current flows once switch closes
+    const dualFlowActive = ext >= EXT_R6_SWITCH_CLOSE_END;
+    const dualFlowPhase = computeDualFlowPhase(ext);
+    const dualFlowBrightness = 0.55 + 0.25 * r6MidP + 0.2 * r6RightP;
+
+    // Bulb brightness: dim on initial close (0.12) -> 0.70 at middle -> 1.00 (same as ~29s max) when slider moves right
+    const dualInitGlow =
+      ext >= EXT_R6_SWITCH_CLOSE_END
+        ? 0.12 * clamp01((ext - EXT_R6_SWITCH_CLOSE_END) / 0.25)
+        : 0;
+    const dualBulbIntensity = Math.min(1, dualInitGlow + 0.58 * r6MidP + 0.3 * r6RightP);
+
+    // Both voltmeter needles: small nudge (0.16) -> 1/3 full scale (0.667) -> straight-up middle (1.0)
+    const dualInitDeflect =
+      ext >= EXT_R6_SWITCH_CLOSE_END
+        ? 0.16 * easeOutCubic(clamp01((ext - EXT_R6_SWITCH_CLOSE_END) / 0.28))
+        : 0;
+    const dualMeterDeflectP = Math.min(
+      1,
+      dualInitDeflect + (0.667 - 0.16) * r6MidP + (1.0 - 0.667) * r6RightP,
+    );
+
+    drawDualLiveCircuitDiagram(
+      ctx,
+      assets.dualVoltDiagram,
+      liveDiagLeft,
+      targetDiagTop,
+      targetDrawW,
+      part2Config.backingMode,
+      dualSliderX,
+      dualSwitchAngleRad,
+      dualBulbIntensity,
+      dualMeterDeflectP,
+      dualFlowPhase,
+      dualFlowActive,
+      dualFlowBrightness,
+      timeSec,
+    );
+  } else if (inDualVoltFinal && isImageReady(assets.dualVoltDiagram)) {
+    drawDualVoltFinalDiagram(
+      ctx,
+      assets.dualVoltDiagram,
+      liveDiagLeft,
+      targetDiagTop,
+      targetDrawW,
+      part2Config.backingMode,
+    );
+  } else if (inDualVoltMorph && isImageReady(assets.dualVoltDiagram)) {
+    const shiftP = easeInOutCubic(
+      clamp01((ext - EXT_R4_START) / (EXT_R4_SHIFT_END - EXT_R4_START)),
+    );
+    const v2WireP = easeInOutCubic(
+      clamp01((ext - EXT_R4_V2_WIRE_START) / (EXT_R4_V2_WIRE_END - EXT_R4_V2_WIRE_START)),
+    );
+    drawDualVoltMorphDiagram(
+      ctx,
+      assets.dualVoltDiagram,
+      liveDiagLeft,
+      targetDiagTop,
+      targetDrawW,
+      shiftP,
+      v2WireP,
+    );
+  } else if (isImageReady(assets.diagram)) {
+    if (!inLiveCircuit) {
+      drawCircuitDiagram(
+        ctx,
+        assets.diagram,
+        liveDiagCenterX,
+        targetDiagCenterY,
+        targetDrawW,
+        part2Config.backingMode,
+        1,
+        ammeterGone,
+        wireMergeP,
+      );
+    } else {
+      // Rheostat P: orig (289.5) -> leftmost (268) -> middle (306) -> Phase 5 back to leftmost (268)
+      const slideLeftP = easeInOutCubic(
+        clamp01((ext - EXT_SLIDE_LEFT_START) / (EXT_SLIDE_LEFT_END - EXT_SLIDE_LEFT_START)),
+      );
+      const slideMidP = easeInOutCubic(
+        clamp01((ext - EXT_SLIDE_MID_START) / (EXT_SLIDE_MID_END - EXT_SLIDE_MID_START)),
+      );
+      const r2SlideLeftP = easeInOutCubic(
+        clamp01((ext - EXT_R2_SLIDER_LEFT_START) / (EXT_R2_SLIDER_LEFT_END - EXT_R2_SLIDER_LEFT_START)),
+      );
+      let sliderX: number;
+      if (ext < EXT_SLIDE_MID_START) {
+        sliderX = RHEO_ORIG_X + (RHEO_LEFT_X - RHEO_ORIG_X) * slideLeftP;
+      } else if (ext < EXT_R2_SLIDER_LEFT_START) {
+        sliderX = RHEO_LEFT_X + (RHEO_MID_X - RHEO_LEFT_X) * slideMidP;
+      } else {
+        sliderX = RHEO_MID_X + (RHEO_LEFT_X - RHEO_MID_X) * r2SlideLeftP;
+      }
+
+      // Switch blade closes (-35.7 deg -> 0 deg), then reopens in Phase 5 (0 deg -> -35.7 deg)
+      const closeP = easeInOutCubic(
+        clamp01((ext - EXT_SWITCH_CLOSE_START) / (EXT_SWITCH_CLOSE_END - EXT_SWITCH_CLOSE_START)),
+      );
+      const r2OpenP = easeInOutCubic(
+        clamp01((ext - EXT_R2_SWITCH_OPEN_START) / (EXT_R2_SWITCH_OPEN_END - EXT_R2_SWITCH_OPEN_START)),
+      );
+      const closedFactor = closeP * (1 - r2OpenP);
+      const switchAngleRad = ((-35.7 * Math.PI) / 180) * (1 - closedFactor);
+
+      // Current flows once switch closes, then fades out smoothly in Phase 5
+      const r2CurrentFade =
+        ext >= EXT_R2_START
+          ? 1 - easeOutCubic(clamp01((ext - EXT_R2_START) / (EXT_R2_CURRENT_OFF_END - EXT_R2_START)))
+          : 1;
+      const flowActive = ext >= EXT_SWITCH_CLOSE_END && ext < EXT_R2_CURRENT_OFF_END;
+      const flowPhase = computeFlowPhase(Math.min(ext, EXT_R2_CURRENT_OFF_END));
+      const flowBrightness = (0.58 + 0.42 * slideMidP) * r2CurrentFade;
+
+      // Bulb brightens gently at max resistance, glows brightly at middle, then dims completely off in Phase 5
+      const initGlow = ext >= EXT_SWITCH_CLOSE_END ? 0.14 * clamp01((ext - EXT_SWITCH_CLOSE_END) / 0.25) : 0;
+      const r2BulbFade =
+        ext >= EXT_R2_START
+          ? 1 - easeInOutCubic(clamp01((ext - EXT_R2_START) / (EXT_R2_BULB_OFF_END - EXT_R2_START)))
+          : 1;
+      const bulbIntensity = Math.min(1, initGlow + 0.86 * slideMidP) * r2BulbFade;
+
+      // Needles deflect slightly on initial close, sweep to middle, then return smoothly left to zero in Phase 5
+      const initDeflect = ext >= EXT_SWITCH_CLOSE_END ? 0.16 * easeOutCubic(clamp01((ext - EXT_SWITCH_CLOSE_END) / 0.28)) : 0;
+      const r2NeedleReturn = easeInOutCubic(
+        clamp01((ext - EXT_R2_NEEDLES_LEFT_START) / (EXT_R2_NEEDLES_LEFT_END - EXT_R2_NEEDLES_LEFT_START)),
+      );
+      const meterDeflectP = Math.min(1, initDeflect + 0.84 * slideMidP) * (1 - r2NeedleReturn);
+
+      drawLiveCircuitDiagram(
+        ctx,
+        assets.diagram,
+        liveDiagCenterX,
+        targetDiagCenterY,
+        targetDrawW,
+        part2Config.backingMode,
+        sliderX,
+        switchAngleRad,
+        bulbIntensity,
+        meterDeflectP,
+        flowPhase,
+        flowActive,
+        flowBrightness,
+        timeSec,
+        ammeterGone,
+        wireMergeP,
+      );
+    }
+  }
 
   // Tool box item dimensions (0.8x of previous/circuit size)
   const trayAmmW = ammW * TRAY_ITEM_SCALE;
@@ -970,123 +2913,254 @@ export function drawPart2Frame(
   const trayResH = resH * TRAY_ITEM_SCALE;
 
   // Clean vertical positions inside the scaled box (resistor shifted down ~10mm / +140px)
-  const ammSlotY = tray.innerY + 38 + trayAmmH / 2;
-  const voltSlotY = tray.innerY + 38 + trayVoltH / 2;
+  const trayInnerY = TRAY.top + 8;
+  const ammSlotY = trayInnerY + 38 + trayAmmH / 2;
+  const voltSlotY = trayInnerY + 38 + trayVoltH / 2;
   const resSlotY = voltSlotY + trayVoltH / 2 + 204 + trayResH / 2;
 
-  // 4. Inside Clipped Rounded Box: Ammeter slides up and disappears, then Voltmeter -> Fixed Resistor appear top-to-bottom
-  ctx.save();
-  try {
-    roundRectPath(
-      ctx,
-      TRAY.left + 2,
-      TRAY.top + 2,
-      TRAY.right - TRAY.left - 4,
-      TRAY.bottom - TRAY.top - 4,
-      TRAY.radius - 2,
-    );
-    ctx.clip();
+  // 3. Tool tray slides in from right after circuit shrinks left and stays in place through the end
+  const T_TRAY_SLIDE_DUR = 0.95;
+  const trayEnterP = easeOutCubic(
+    useTransition ? clamp01((oldTime - PART2_OLD_RESUME_TIME) / T_TRAY_SLIDE_DUR) : 1,
+  );
+  const trayVisible = true;
+  const trayOffsetX = (1 - trayEnterP) * (CANVAS_WIDTH - TRAY.left + 24);
 
-    // Ammeter inside box from landing (old 2.35s) until fully slid out above top edge (old 3.65s)
-    if (isImageReady(assets.ammeter) && oldTime >= T_FLY_END && oldTime < T_AMM_EXIT_END) {
-      let y = ammSlotY;
-      if (oldTime >= T_AMM_EXIT_START) {
-        const p = easeInCubic(
-          clamp01((oldTime - T_AMM_EXIT_START) / (T_AMM_EXIT_END - T_AMM_EXIT_START)),
-        );
+  let trayCenterX = TRAY.left + (TRAY.right - TRAY.left) / 2;
+  if (trayVisible) {
+    ctx.save();
+    ctx.translate(trayOffsetX, 0);
+    const tray = drawSimpleTrayFill(ctx);
+    trayCenterX = tray.centerX;
+    ctx.restore();
+
+    // 4. Inside Clipped Rounded Box
+    ctx.save();
+    try {
+      ctx.translate(trayOffsetX, 0);
+      roundRectPath(
+        ctx,
+        TRAY.left + 2,
+        TRAY.top + 2,
+        TRAY.right - TRAY.left - 4,
+        TRAY.bottom - TRAY.top - 4,
+        TRAY.radius - 2,
+      );
+      ctx.clip();
+
+      const voltStartY = TRAY.bottom + 10;
+      const resStartY = TRAY.bottom + 10;
+
+      if (!inExtended) {
+        // Forward: Ammeter slides up and disappears
+        if (isImageReady(assets.ammeter) && oldTime >= T_FLY_END && oldTime < T_AMM_EXIT_END) {
+          let y = ammSlotY;
+          if (oldTime >= T_AMM_EXIT_START) {
+            const p = easeInCubic(
+              clamp01((oldTime - T_AMM_EXIT_START) / (T_AMM_EXIT_END - T_AMM_EXIT_START)),
+            );
+            const exitDist = ammSlotY + trayAmmH / 2 - TRAY.top + 18;
+            y = ammSlotY - exitDist * p;
+          }
+          drawMeterSprite(ctx, assets.ammeter, trayCenterX, y, trayAmmW, trayAmmH, 'A');
+        }
+
+        // Forward: Voltmeter slides up from bottom
+        if (isImageReady(assets.voltmeter) && oldTime >= T_VOLT_START) {
+          const p = easeOutCubic(clamp01((oldTime - T_VOLT_START) / T_VOLT_DUR));
+          const currVoltY = voltStartY - (voltStartY - voltSlotY) * p;
+          const alpha = clamp01(p * 3.5);
+          ctx.save();
+          try {
+            ctx.globalAlpha = alpha;
+            drawMeterSprite(ctx, assets.voltmeter, trayCenterX, currVoltY, trayVoltW, trayVoltH, 'V');
+          } finally {
+            ctx.restore();
+          }
+        }
+
+        // Forward: Fixed resistor slides up from bottom
+        if (isImageReady(assets.resistor) && oldTime >= T_RES_START) {
+          const p = easeOutCubic(clamp01((oldTime - T_RES_START) / T_RES_DUR));
+          const currResY = resStartY - (resStartY - resSlotY) * p;
+          const alpha = clamp01(p * 3.5);
+          ctx.save();
+          try {
+            ctx.globalAlpha = alpha;
+            ctx.translate(trayCenterX, currResY);
+            ctx.shadowColor = 'rgba(12, 16, 28, 0.22)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(assets.resistor, -trayResW / 2, -trayResH / 2, trayResW, trayResH);
+          } finally {
+            ctx.restore();
+          }
+        }
+      } else {
+        // After 16.6s: Slide voltmeter to middle slot & resistor to bottom slot, keeping BOTH inside the tray
+        // Vertical stack from bottom to top: Fixed resistor (bottom) -> Voltmeter (middle) -> Ammeter (top)
+        const voltDownSlotY = ammSlotY + trayAmmH / 2 + 86 + trayVoltH / 2;
+        const resDownSlotY = voltDownSlotY + trayVoltH / 2 + 120 + trayResH / 2;
         const exitDist = ammSlotY + trayAmmH / 2 - TRAY.top + 18;
-        y = ammSlotY - exitDist * p;
+        // Phase 5: slide all 3 items upward together until the ammeter cleanly clears the top edge of the tray
+        const trayUpP = easeInOutCubic(
+          clamp01((ext - EXT_R2_TRAY_UP_START) / (EXT_R2_TRAY_UP_END - EXT_R2_TRAY_UP_START)),
+        );
+        const trayUpShift = exitDist * trayUpP;
+
+        // Voltmeter slides down to middle slot, shifts upward in Phase 5, then flies into circuit at 49.15s
+        if (isImageReady(assets.voltmeter) && ext < EXT_R4_VOLT_FLY_START) {
+          const p = easeInOutCubic(
+            clamp01((ext - EXT_VOLT_DOWN_START) / (EXT_VOLT_DOWN_END - EXT_VOLT_DOWN_START)),
+          );
+          const currVoltY = voltSlotY + (voltDownSlotY - voltSlotY) * p - trayUpShift;
+          drawMeterSprite(ctx, assets.voltmeter, trayCenterX, currVoltY, trayVoltW, trayVoltH, 'V');
+        }
+
+        // Fixed resistor slides down to bottom slot, shifts upward in Phase 5, then leaves tray at 46.0s
+        if (isImageReady(assets.resistor) && ext < EXT_R3_RES_FLY_START) {
+          const p = easeInOutCubic(
+            clamp01((ext - EXT_RES_DOWN_START) / (EXT_RES_DOWN_END - EXT_RES_DOWN_START)),
+          );
+          const currResY = resSlotY + (resDownSlotY - resSlotY) * p - trayUpShift;
+          ctx.save();
+          try {
+            ctx.translate(trayCenterX, currResY);
+            ctx.shadowColor = 'rgba(12, 16, 28, 0.22)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(assets.resistor, -trayResW / 2, -trayResH / 2, trayResW, trayResH);
+          } finally {
+            ctx.restore();
+          }
+        }
+
+        // Ammeter: (a) reverse slides down into top slot before flying into circuit;
+        //          (b) Phase 5 sits at top slot after flying back, then slides up & out of the tray
+        if (isImageReady(assets.ammeter)) {
+          if (ext >= EXT_AMM_IN_START && ext < EXT_AMM_FLY_START) {
+            const p = easeOutCubic(
+              clamp01((ext - EXT_AMM_IN_START) / (EXT_AMM_IN_END - EXT_AMM_IN_START)),
+            );
+            const y = ammSlotY - exitDist * (1 - p);
+            drawMeterSprite(ctx, assets.ammeter, trayCenterX, y, trayAmmW, trayAmmH, 'A');
+          } else if (ext >= EXT_R2_AMM_FLY_END && ext < EXT_R2_TRAY_UP_END) {
+            const y = ammSlotY - trayUpShift;
+            drawMeterSprite(ctx, assets.ammeter, trayCenterX, y, trayAmmW, trayAmmH, 'A');
+          }
+        }
       }
-      drawMeterSprite(ctx, assets.ammeter, tray.centerX, y, trayAmmW, trayAmmH, 'A');
+    } finally {
+      ctx.restore(); // guarantee box clip is ALWAYS popped even if anything throws
     }
 
-    const voltStartY = TRAY.bottom + 10;
-    const resStartY = TRAY.bottom + 10;
-
-    // Voltmeter appears from bottom of tool box and quickly slides to top slot
-    if (isImageReady(assets.voltmeter) && oldTime >= T_VOLT_START) {
-      const p = easeOutCubic(clamp01((oldTime - T_VOLT_START) / T_VOLT_DUR));
-      const currVoltY = voltStartY - (voltStartY - voltSlotY) * p;
-      const alpha = clamp01(p * 3.5);
-      ctx.save();
-      try {
-        ctx.globalAlpha = alpha;
-        drawMeterSprite(ctx, assets.voltmeter, tray.centerX, currVoltY, trayVoltW, trayVoltH, 'V');
-      } finally {
-        ctx.restore();
-      }
-    }
-
-    // Fixed resistor appears from bottom of tool box and quickly slides beneath voltmeter
-    if (isImageReady(assets.resistor) && oldTime >= T_RES_START) {
-      const p = easeOutCubic(clamp01((oldTime - T_RES_START) / T_RES_DUR));
-      const currResY = resStartY - (resStartY - resSlotY) * p;
-      const alpha = clamp01(p * 3.5);
-      ctx.save();
-      try {
-        ctx.globalAlpha = alpha;
-        ctx.translate(tray.centerX, currResY);
-        ctx.shadowColor = 'rgba(12, 16, 28, 0.22)';
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetY = 4;
-        ctx.drawImage(assets.resistor, -trayResW / 2, -trayResH / 2, trayResW, trayResH);
-      } finally {
-        ctx.restore();
-      }
-    }
-  } finally {
-    ctx.restore(); // guarantee box clip is ALWAYS popped even if anything throws
+    // Subtle outer border drawn on top (slides with tray during entrance/exit)
+    ctx.save();
+    ctx.translate(trayOffsetX, 0);
+    drawSimpleTrayBorder(ctx);
+    ctx.restore();
   }
 
-  // Subtle outer border drawn on top so sliding ammeter tucks neatly behind the border edge
-  drawSimpleTrayBorder(ctx);
-
-  // Yellow rounded "伏阻法" label box appears above the tray as voltmeter & resistor settle
-  if (oldTime >= T_RES_START) {
-    drawMethodBadge(ctx, clamp01((oldTime - T_RES_START) / 0.5));
+  // Yellow rounded "伏阻法" label box appears at t=15.0s and stays visible through the end of the video
+  const T_BADGE_TIME_SEC = 15.0;
+  if (timeSec >= T_BADGE_TIME_SEC) {
+    drawMethodBadge(ctx, timeSec - T_BADGE_TIME_SEC);
   }
 
-  // Red rounded highlight boxes appear simultaneously after voltmeter & resistor finish settling and hold
+  // High-contrast viewfinder corner brackets + white expanding ripples (fade out smoothly at ext 0..0.5s)
   const T_HIGHLIGHT_START = T_RES_START + T_RES_DUR; // 4.50s (oldTime)
   if (oldTime >= T_HIGHLIGHT_START) {
-    const hlProgress = clamp01((oldTime - T_HIGHLIGHT_START) / 0.45);
-    const diagVoltLeft = targetDiagLeft + VOLTMETER_SRC.x * targetScaleFactor;
-    const diagVoltTop = targetDiagTop + VOLTMETER_SRC.y * targetScaleFactor;
+    const hlAlpha = inExtended ? 1 - easeInOutCubic(clamp01(ext / EXT_RIPPLE_FADE_DUR)) : 1;
+    if (hlAlpha > 0.005) {
+      const hlElapsed = oldTime - T_HIGHLIGHT_START;
+      const diagVoltLeft = targetDiagLeft + VOLTMETER_SRC.x * targetScaleFactor;
+      const diagVoltTop = targetDiagTop + VOLTMETER_SRC.y * targetScaleFactor;
 
-    drawRedHighlightBox(
-      ctx,
-      diagVoltLeft - 10,
-      diagVoltTop - 10,
-      voltW + 20,
-      voltH + 20,
-      20,
-      hlProgress,
-    );
-    drawRedHighlightBox(
-      ctx,
-      tray.centerX - trayVoltW / 2 - 14,
-      voltSlotY - trayVoltH / 2 - 12,
-      trayVoltW + 28,
-      trayVoltH + 24,
-      18,
-      hlProgress,
-    );
-    drawRedHighlightBox(
-      ctx,
-      tray.centerX - trayResW / 2 - 14,
-      resSlotY - trayResH / 2 - 18,
-      trayResW + 28,
-      trayResH + 36,
-      16,
-      hlProgress,
-    );
+      ctx.save();
+      ctx.globalAlpha = hlAlpha;
+      drawFocusEmphasis(
+        ctx,
+        diagVoltLeft - 12,
+        diagVoltTop - 12,
+        voltW + 24,
+        voltH + 24,
+        20,
+        hlElapsed,
+      );
+      drawFocusEmphasis(
+        ctx,
+        trayCenterX - trayVoltW / 2 - 14,
+        voltSlotY - trayVoltH / 2 - 12,
+        trayVoltW + 28,
+        trayVoltH + 24,
+        18,
+        hlElapsed,
+      );
+      drawFocusEmphasis(
+        ctx,
+        trayCenterX - trayResW / 2 - 14,
+        resSlotY - trayResH / 2 - 20,
+        trayResW + 28,
+        trayResH + 40,
+        16,
+        hlElapsed,
+      );
+      ctx.restore();
+    }
   }
 
-  // 5. Flying Ammeter (unclipped!) shrinks smoothly from 1.0x -> 0.8x during flight into orange-yellow box (old 1.2s -> 2.35s)
-  if (isImageReady(assets.ammeter) && oldTime >= T_FLY_START && oldTime < T_FLY_END) {
+  // Phase 5: After the ammeter slides out of the tray, re-emphasize the voltmeter & fixed resistor inside the tray
+  if (inExtended && ext >= EXT_R2_TRAY_UP_END) {
+    const r2HlElapsed = ext - EXT_R2_TRAY_UP_END;
+    const voltDownSlotY = ammSlotY + trayAmmH / 2 + 86 + trayVoltH / 2;
+    const resDownSlotY = voltDownSlotY + trayVoltH / 2 + 120 + trayResH / 2;
+    const exitDist = ammSlotY + trayAmmH / 2 - TRAY.top + 18;
+    const finalTrayVoltY = voltDownSlotY - exitDist;
+    const finalTrayResY = resDownSlotY - exitDist;
+
+    const r2VoltHlAlpha =
+      ext >= EXT_R4_VOLT_FLY_START
+        ? 1 - easeInOutCubic(clamp01((ext - EXT_R4_VOLT_FLY_START) / EXT_R4_VOLT_HL_FADE_DUR))
+        : 1;
+    if (r2VoltHlAlpha > 0.005) {
+      ctx.save();
+      ctx.globalAlpha = r2VoltHlAlpha;
+      drawFocusEmphasis(
+        ctx,
+        trayCenterX - trayVoltW / 2 - 14,
+        finalTrayVoltY - trayVoltH / 2 - 12,
+        trayVoltW + 28,
+        trayVoltH + 24,
+        18,
+        r2HlElapsed,
+      );
+      ctx.restore();
+    }
+    const r2ResHlAlpha =
+      ext >= EXT_R3_RES_FLY_START
+        ? 1 - easeInOutCubic(clamp01((ext - EXT_R3_RES_FLY_START) / EXT_R3_RES_HL_FADE_DUR))
+        : 1;
+    if (r2ResHlAlpha > 0.005) {
+      ctx.save();
+      ctx.globalAlpha = r2ResHlAlpha;
+      drawFocusEmphasis(
+        ctx,
+        trayCenterX - trayResW / 2 - 14,
+        finalTrayResY - trayResH / 2 - 20,
+        trayResW + 28,
+        trayResH + 40,
+        16,
+        r2HlElapsed,
+      );
+      ctx.restore();
+    }
+  }
+
+  // 5. Flying Ammeter (forward: circuit -> tray; reverse: tray -> circuit; Phase 5 repeat: circuit -> tray)
+  if (!inExtended && isImageReady(assets.ammeter) && oldTime >= T_FLY_START && oldTime < T_FLY_END) {
     const p = easeInOutCubic(clamp01((oldTime - T_FLY_START) / (T_FLY_END - T_FLY_START)));
     const arcY = -110 * Math.sin(p * Math.PI);
-    const x = ammStartCx + (tray.centerX - ammStartCx) * p;
+    const x = ammStartCx + (trayCenterX - ammStartCx) * p;
     const y = ammStartCy + (ammSlotY - ammStartCy) * p + arcY;
     const sc = 1 + (TRAY_ITEM_SCALE - 1) * p;
 
@@ -1097,6 +3171,581 @@ export function drawPart2Frame(
       drawMeterSprite(ctx, assets.ammeter, 0, 0, ammW, ammH, 'A');
     } finally {
       ctx.restore();
+    }
+  } else if (
+    inExtended &&
+    isImageReady(assets.ammeter) &&
+    ext >= EXT_AMM_FLY_START &&
+    ext < EXT_AMM_FLY_END
+  ) {
+    const p = easeInOutCubic(
+      clamp01((ext - EXT_AMM_FLY_START) / (EXT_AMM_FLY_END - EXT_AMM_FLY_START)),
+    );
+    const arcY = -110 * Math.sin(p * Math.PI);
+    const x = trayCenterX + (ammStartCx - trayCenterX) * p;
+    const y = ammSlotY + (ammStartCy - ammSlotY) * p + arcY;
+    const sc = TRAY_ITEM_SCALE + (1 - TRAY_ITEM_SCALE) * p;
+
+    ctx.save();
+    try {
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      drawMeterSprite(ctx, assets.ammeter, 0, 0, ammW, ammH, 'A');
+    } finally {
+      ctx.restore();
+    }
+  } else if (
+    inExtended &&
+    isImageReady(assets.ammeter) &&
+    ext >= EXT_R2_AMM_FLY_START &&
+    ext < EXT_R2_AMM_FLY_END
+  ) {
+    const p = easeInOutCubic(
+      clamp01((ext - EXT_R2_AMM_FLY_START) / (EXT_R2_AMM_FLY_END - EXT_R2_AMM_FLY_START)),
+    );
+    const arcY = -110 * Math.sin(p * Math.PI);
+    const x = ammStartCx + (trayCenterX - ammStartCx) * p;
+    const y = ammStartCy + (ammSlotY - ammStartCy) * p + arcY;
+    const sc = 1 + (TRAY_ITEM_SCALE - 1) * p;
+
+    ctx.save();
+    try {
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      drawMeterSprite(ctx, assets.ammeter, 0, 0, ammW, ammH, 'A');
+    } finally {
+      ctx.restore();
+    }
+  }
+
+  // 5.2 Phase 6 & 7: Fixed resistor flies into ammeter slot (46.0s), then shifts down with circuit (49.0s) until final PNG locks in
+  if (
+    inExtended &&
+    isImageReady(assets.resistor) &&
+    ext >= EXT_R3_RES_FLY_START &&
+    !inDualVoltFinal &&
+    !inDualLiveCircuit
+  ) {
+    const voltDownSlotY = ammSlotY + trayAmmH / 2 + 86 + trayVoltH / 2;
+    const resDownSlotY = voltDownSlotY + trayVoltH / 2 + 120 + trayResH / 2;
+    const exitDist = ammSlotY + trayAmmH / 2 - TRAY.top + 18;
+    const resStartY = resDownSlotY - exitDist;
+
+    // Exact center between LEFT_WIRE_START (246.5, 274.0) and RIGHT_WIRE_START (367.5, 275.36)
+    const resTargetCx = liveDiagLeft + WIRE_MID.x * targetScaleFactor;
+    const r4ShiftP =
+      ext >= EXT_R4_START
+        ? easeInOutCubic(clamp01((ext - EXT_R4_START) / (EXT_R4_SHIFT_END - EXT_R4_START)))
+        : 0;
+    const resTargetCy = targetDiagTop + (WIRE_MID.y + (356.5 - WIRE_MID.y) * r4ShiftP) * targetScaleFactor;
+
+    const p = easeInOutCubic(
+      clamp01((ext - EXT_R3_RES_FLY_START) / (EXT_R3_RES_FLY_END - EXT_R3_RES_FLY_START)),
+    );
+    const arcY = -110 * Math.sin(p * Math.PI);
+    const x = trayCenterX + (resTargetCx - trayCenterX) * p;
+    const y = resStartY + (resTargetCy - resStartY) * p + arcY;
+    // Scale 0.8 -> 1.0 during flight into circuit, then tighten cleanly to exact uploaded PNG span (110 src px)
+    const flightSc = TRAY_ITEM_SCALE + (1 - TRAY_ITEM_SCALE) * p;
+    const newResScale = (110 * targetScaleFactor) / resW;
+    const sc = flightSc + (newResScale - flightSc) * r4ShiftP;
+
+    ctx.save();
+    try {
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      ctx.shadowColor = 'rgba(12, 16, 28, 0.28)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.drawImage(assets.resistor, -resW / 2, -resH / 2, resW, resH);
+    } finally {
+      ctx.restore();
+    }
+  }
+
+  // 5.3 Phase 7: Tray voltmeter flies into circuit above resistor, horizontally aligned with left voltmeter
+  if (
+    inExtended &&
+    isImageReady(assets.voltmeter) &&
+    ext >= EXT_R4_VOLT_FLY_START &&
+    !inDualVoltFinal &&
+    !inDualLiveCircuit
+  ) {
+    const voltDownSlotY = ammSlotY + trayAmmH / 2 + 86 + trayVoltH / 2;
+    const exitDist = ammSlotY + trayAmmH / 2 - TRAY.top + 18;
+    const voltStartY = voltDownSlotY - exitDist;
+
+    const newRightVoltCx =
+      liveDiagLeft + (NEW_RIGHT_VOLT_SRC.x + NEW_RIGHT_VOLT_SRC.w / 2) * targetScaleFactor;
+    const newRightVoltCy =
+      targetDiagTop + (NEW_RIGHT_VOLT_SRC.y + NEW_RIGHT_VOLT_SRC.h / 2) * targetScaleFactor;
+
+    const p = easeInOutCubic(
+      clamp01((ext - EXT_R4_VOLT_FLY_START) / (EXT_R4_VOLT_FLY_END - EXT_R4_VOLT_FLY_START)),
+    );
+    const arcY = -110 * Math.sin(p * Math.PI);
+    const x = trayCenterX + (newRightVoltCx - trayCenterX) * p;
+    const y = voltStartY + (newRightVoltCy - voltStartY) * p + arcY;
+    const sc = TRAY_ITEM_SCALE + (1 - TRAY_ITEM_SCALE) * p;
+
+    ctx.save();
+    try {
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      drawMeterSprite(ctx, assets.voltmeter, 0, 0, voltW, voltH, 'V');
+    } finally {
+      ctx.restore();
+    }
+  }
+
+  // 5.5 Orange Comic Sans MS "Ue" on voltmeter dial, "I" on ammeter dial -> fly down -> "Pe = Ue · I"
+  if (inExtended && ext >= EXT_LABELS_IN_START) {
+    const voltCx = liveDiagLeft + (VOLTMETER_SRC.x + VOLTMETER_SRC.w / 2) * targetScaleFactor;
+    const voltLabelStartY = targetDiagTop + (VOLTMETER_SRC.y + 39) * targetScaleFactor;
+    const ammCx = liveDiagLeft + (AMMETER_SRC.x + AMMETER_SRC.w / 2) * targetScaleFactor;
+    const ammLabelStartY = targetDiagTop + (AMMETER_SRC.y + 38) * targetScaleFactor;
+
+    const labelFontStart = 104;
+    const formulaFontSize = 116;
+    const formulaY = 1545;
+    const formulaCenterX = 540;
+
+    // Dynamically measure every term so spacing looks natural in both Comic Sans MS & Comic Neue
+    ctx.save();
+    ctx.font = `700 ${formulaFontSize}px ${COMIC_FONT_FAMILY}`;
+    const peW = measureSubscriptWidth(ctx, 'P', formulaFontSize);
+    const eqW = ctx.measureText('=').width;
+    const peEqGap = 20;
+    const pEqW = peW + peEqGap + eqW;
+    const ueW = measureSubscriptWidth(ctx, 'U', formulaFontSize);
+    const dotW = ctx.measureText('·').width;
+    const iW = ctx.measureText('I').width;
+    ctx.restore();
+
+    const gapPEq = 26;
+    const gapDot = 22;
+    const baseTotalFormulaW = pEqW + gapPEq + ueW + gapDot + dotW + gapDot + iW;
+
+    // Phase 8: smoothly replace bottom "I" with stacked fraction "UR0 / R0" while keeping the equation centered
+    const bottomFracFontSize = 76;
+    const fracW = measureUR0FractionWidth(ctx, bottomFracFontSize);
+    const morphIP =
+      ext >= EXT_R5_MORPH_I_START
+        ? easeInOutCubic(
+            clamp01((ext - EXT_R5_MORPH_I_START) / (EXT_R5_MORPH_I_END - EXT_R5_MORPH_I_START)),
+          )
+        : 0;
+    const termW = iW + (fracW - iW) * morphIP;
+    const totalFormulaW = pEqW + gapPEq + ueW + gapDot + dotW + gapDot + termW;
+    const leftEdgeX = formulaCenterX - totalFormulaW / 2;
+
+    const peCx = leftEdgeX + peW / 2;
+    const eqCx = leftEdgeX + peW + peEqGap + eqW / 2;
+    const ueTargetX = leftEdgeX + pEqW + gapPEq + ueW / 2;
+    const dotTargetX = leftEdgeX + pEqW + gapPEq + ueW + gapDot + dotW / 2;
+    const iTargetX = leftEdgeX + pEqW + gapPEq + ueW + gapDot + dotW + gapDot + iW / 2;
+    const fracTargetCx = leftEdgeX + pEqW + gapPEq + ueW + gapDot + dotW + gapDot + fracW / 2;
+    // Reference position of "I" before morphing (for incoming curved arrow)
+    const iOriginalX =
+      formulaCenterX - baseTotalFormulaW / 2 + pEqW + gapPEq + ueW + gapDot + dotW + gapDot + iW / 2;
+
+    const uePopP = easeOutBack(
+      clamp01((ext - EXT_LABELS_IN_START) / (EXT_LABELS_IN_END - EXT_LABELS_IN_START)),
+    );
+    const ueAlphaIn = clamp01((ext - EXT_LABELS_IN_START) / 0.2);
+
+    const iPopP = easeOutBack(
+      clamp01((ext - EXT_I_IN_START) / (EXT_I_IN_END - EXT_I_IN_START)),
+    );
+    const iAlphaIn = clamp01((ext - EXT_I_IN_START) / 0.2);
+
+    const flyP = easeInOutCubic(
+      clamp01((ext - EXT_LABELS_FLY_START) / (EXT_LABELS_FLY_END - EXT_LABELS_FLY_START)),
+    );
+
+    const curFontSize = labelFontStart + (formulaFontSize - labelFontStart) * flyP;
+    const ueCurX = voltCx + (ueTargetX - voltCx) * flyP - 38 * Math.sin(flyP * Math.PI);
+    const ueCurY = voltLabelStartY + (formulaY - voltLabelStartY) * flyP;
+    const iCurX = ammCx + (iTargetX - ammCx) * flyP + 38 * Math.sin(flyP * Math.PI);
+    const iCurY = ammLabelStartY + (formulaY - ammLabelStartY) * flyP;
+
+    const ueScalePop = ext < EXT_LABELS_FLY_START ? Math.max(0.01, uePopP) : 1;
+    const iScalePop = ext < EXT_LABELS_FLY_START ? Math.max(0.01, iPopP) : 1;
+
+    // Whole-formula emphasis animation at 59.0s (single smooth scale pulse + expanding halo ring)
+    const formulaEmphElapsed = ext - EXT_FORMULA_EMPHASIS_START;
+    let formulaEmphScale = 1;
+    if (formulaEmphElapsed > 0 && formulaEmphElapsed < EXT_FORMULA_EMPHASIS_DUR) {
+      if (formulaEmphElapsed < 0.22) {
+        formulaEmphScale = 1 + 0.18 * easeOutCubic(formulaEmphElapsed / 0.22);
+      } else {
+        formulaEmphScale = 1.18 - 0.18 * easeInOutCubic((formulaEmphElapsed - 0.22) / (EXT_FORMULA_EMPHASIS_DUR - 0.22));
+      }
+    }
+
+    ctx.save();
+    try {
+      if (formulaEmphElapsed >= 0 && formulaEmphElapsed < EXT_FORMULA_EMPHASIS_DUR) {
+        const rp = formulaEmphElapsed / EXT_FORMULA_EMPHASIS_DUR;
+        const padX = 28 + rp * 44;
+        const padY = 18 + rp * 30;
+        const boxH = 186;
+        ctx.save();
+        ctx.globalAlpha = (1 - rp) * 0.78;
+        roundRectPath(
+          ctx,
+          formulaCenterX - totalFormulaW / 2 - padX,
+          formulaY - boxH / 2 - padY,
+          totalFormulaW + padX * 2,
+          boxH + padY * 2,
+          28 + rp * 16,
+        );
+        ctx.strokeStyle = activeFormulaColor;
+        ctx.lineWidth = 6 * (1 - rp * 0.55);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (formulaEmphScale !== 1) {
+        ctx.translate(formulaCenterX, formulaY);
+        ctx.scale(formulaEmphScale, formulaEmphScale);
+        ctx.translate(-formulaCenterX, -formulaY);
+      }
+
+      // Ue (appears at 22.3s, flies down at 27.0s)
+      ctx.save();
+      ctx.globalAlpha = ueAlphaIn;
+      ctx.translate(ueCurX, ueCurY);
+      ctx.scale(ueScalePop, ueScalePop);
+      drawOrangeSubscriptE(ctx, 'U', 0, 0, curFontSize);
+      ctx.restore();
+
+      // I (appears at 25.0s, flies down at 27.0s, morphs into stacked fraction UR0/R0 at 54.9s)
+      if (ext >= EXT_I_IN_START) {
+        const iOutFade = 1 - clamp01(morphIP / 0.55);
+        if (iOutFade > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = iAlphaIn * iOutFade;
+          ctx.translate(iCurX, iCurY);
+          const shrinkSc = iScalePop * (1 - 0.35 * clamp01(morphIP / 0.55));
+          ctx.scale(Math.max(0.01, shrinkSc), Math.max(0.01, shrinkSc));
+          drawOrangeText(ctx, 'I', 0, 0, curFontSize, 'center');
+          ctx.restore();
+        }
+        if (morphIP > 0.2) {
+          const fracInP = clamp01((morphIP - 0.2) / 0.8);
+          const fracScale = Math.max(0.01, easeOutBack(fracInP));
+          ctx.save();
+          ctx.globalAlpha = clamp01(fracInP * 1.4);
+          ctx.translate(fracTargetCx, formulaY);
+          ctx.scale(fracScale, fracScale);
+          drawOrangeUR0Fraction(ctx, 0, 0, bottomFracFontSize);
+          ctx.restore();
+        }
+      }
+
+      // Center dot "·" and "=" appear FIRST, then "Pe" appears to the left of "="
+      if (ext >= EXT_FORMULA_REST_START) {
+        const eqStart = EXT_FORMULA_REST_START;
+        const eqDur = 0.4;
+        const eqP = clamp01((ext - eqStart) / eqDur);
+        const eqScale = Math.max(0.01, easeOutBack(eqP));
+
+        ctx.save();
+        ctx.globalAlpha = clamp01(eqP * 1.6);
+        ctx.translate(dotTargetX, formulaY);
+        ctx.scale(eqScale, eqScale);
+        drawOrangeText(ctx, '·', 0, 0, formulaFontSize * 1.05, 'center');
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = clamp01(eqP * 1.5);
+        ctx.translate(eqCx, formulaY);
+        ctx.scale(eqScale, eqScale);
+        drawOrangeText(ctx, '=', 0, 0, formulaFontSize, 'center');
+        ctx.restore();
+
+        const peStart = eqStart + 0.43;
+        const peDur = 0.47;
+        if (ext >= peStart) {
+          const peP = clamp01((ext - peStart) / peDur);
+          const peSlide = (1 - easeOutCubic(peP)) * -30;
+          const peScale = Math.max(0.01, easeOutBack(peP));
+
+          ctx.save();
+          ctx.globalAlpha = clamp01(peP * 1.5);
+          ctx.translate(peCx + peSlide, formulaY);
+          ctx.scale(peScale, peScale);
+          drawOrangeSubscriptE(ctx, 'P', 0, 0, formulaFontSize);
+          ctx.restore();
+        }
+      }
+    } finally {
+      ctx.restore();
+    }
+
+    // 5.6a R0 appears above the fixed resistor at 49.0s and rides down seamlessly with it into the gap beneath the right voltmeter
+    // 5.6b Phase 8 (54.5s+): UR0 above right voltmeter -> inline division bar -> white transparent circle -> open-chevron curved arrow to I -> cleanup
+    if (ext >= EXT_R4_START) {
+      const cleanupAlpha =
+        ext >= EXT_R5_CLEANUP_START
+          ? 1 -
+            easeInOutCubic(
+              clamp01((ext - EXT_R5_CLEANUP_START) / (EXT_R5_CLEANUP_END - EXT_R5_CLEANUP_START)),
+            )
+          : 1;
+
+      if (cleanupAlpha > 0.005) {
+        const rightVoltCx =
+          liveDiagLeft + (NEW_RIGHT_VOLT_SRC.x + NEW_RIGHT_VOLT_SRC.w / 2) * targetScaleFactor;
+        // Exact measured bounds in 408 x 549 dual-voltmeter PNG:
+        // rightV top = 194, rightV bot = 305, resistor top = 342
+        const rightVoltTopY = targetDiagTop + 194 * targetScaleFactor;
+        const rightVoltBotY = targetDiagTop + 305 * targetScaleFactor;
+        const resTopFinalY = targetDiagTop + 342 * targetScaleFactor;
+
+        const ur0FontSize = 68;
+        const r0FontSize = 62;
+        // UR0 sits above the right voltmeter with its subscript bottom flush against the voltmeter top edge
+        const ur0Cy = rightVoltTopY - ur0FontSize * 0.54;
+        // Final R0 rests centered vertically in the gap between the right voltmeter bottom and the fixed resistor top
+        const r0Cy = (rightVoltBotY + resTopFinalY) / 2 - r0FontSize * 0.04;
+
+        // Track resistor downward motion exactly during Phase 7 (49.0s -> 50.0s)
+        const r0ShiftP = easeInOutCubic(
+          clamp01((ext - EXT_R4_START) / (EXT_R4_SHIFT_END - EXT_R4_START)),
+        );
+        const curResCenterSrcY = 274.68 + (356.5 - 274.68) * r0ShiftP;
+        const curResTopY = targetDiagTop + (curResCenterSrcY - 14.5) * targetScaleFactor;
+        const r0FollowCy = curResTopY + (r0Cy - resTopFinalY);
+
+        const r0InP = clamp01((ext - EXT_R4_START) / 0.42);
+        const r0InScale = Math.max(0.01, easeOutBack(r0InP));
+        const r0Alpha = clamp01(r0InP * 1.8) * cleanupAlpha;
+
+        ctx.save();
+        ctx.globalAlpha = r0Alpha;
+        ctx.translate(rightVoltCx, r0FollowCy);
+        ctx.scale(r0InScale, r0InScale);
+        drawOrangeR0(ctx, 0, 0, r0FontSize);
+        ctx.restore();
+
+        if (ext >= EXT_R5_LABELS_START) {
+          const midX = rightVoltCx;
+          const midY = (ur0Cy + r0Cy) / 2;
+          const circleR = 168;
+
+          // On-circuit Comic Sans MS "UR0" (above right voltmeter)
+          const lblP = clamp01((ext - EXT_R5_LABELS_START) / (EXT_R5_LABELS_IN_END - EXT_R5_LABELS_START));
+          const lblScale = Math.max(0.01, easeOutBack(lblP));
+          const lblAlpha = clamp01(lblP * 1.8) * cleanupAlpha;
+
+          ctx.save();
+          ctx.globalAlpha = lblAlpha;
+          ctx.translate(rightVoltCx, ur0Cy);
+          ctx.scale(lblScale, lblScale);
+          drawOrangeUR0(ctx, 0, 0, ur0FontSize);
+          ctx.restore();
+
+          // Horizontal division bar between UR0 and R0 (expands cleanly from center)
+          if (ext >= EXT_R5_BAR_START) {
+          const barP = easeOutCubic(
+            clamp01((ext - EXT_R5_BAR_START) / (EXT_R5_BAR_END - EXT_R5_BAR_START)),
+          );
+          const halfBarW = 84 * barP;
+          const barH = 8;
+
+          ctx.save();
+          ctx.globalAlpha = cleanupAlpha;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = 'rgba(4, 14, 42, 0.38)';
+          ctx.shadowBlur = 7;
+          ctx.shadowOffsetY = 2;
+          ctx.strokeStyle = activeFormulaColor;
+          ctx.lineWidth = barH;
+          ctx.beginPath();
+          ctx.moveTo(midX - halfBarW, midY);
+          ctx.lineTo(midX + halfBarW, midY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // White-outlined transparent circle wrapping cleanly around UR0 / R0
+        if (ext >= EXT_R5_CIRCLE_START) {
+          const circP = easeOutCubic(
+            clamp01((ext - EXT_R5_CIRCLE_START) / (EXT_R5_CIRCLE_END - EXT_R5_CIRCLE_START)),
+          );
+          ctx.save();
+          ctx.globalAlpha = cleanupAlpha;
+          // Subtle transparent white wash once circle closes
+          if (circP > 0.2) {
+            ctx.beginPath();
+            ctx.arc(midX, midY, circleR, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.07 * clamp01((circP - 0.2) / 0.8)).toFixed(3)})`;
+            ctx.fill();
+          }
+          // Sweeping crisp white outline with soft dark shadow
+          ctx.shadowColor = 'rgba(4, 14, 42, 0.55)';
+          ctx.shadowBlur = 12;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 6.5;
+          ctx.beginPath();
+          ctx.arc(midX, midY, circleR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circP);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Graceful white C-curve leader arrow sweeping right, down, and bending horizontally left into "I"
+        if (ext >= EXT_R5_ARROW_I_START) {
+          const arrowIP = easeOutCubic(
+            clamp01((ext - EXT_R5_ARROW_I_START) / (EXT_R5_ARROW_I_END - EXT_R5_ARROW_I_START)),
+          );
+          drawWhiteCurvedArrow(
+            ctx,
+            { x: midX + circleR * Math.cos(0.28) + 8, y: midY + circleR * Math.sin(0.28) },
+            { x: 965, y: midY + 135 },
+            { x: 1005, y: formulaY - 5 },
+            { x: iOriginalX + 42, y: formulaY + 2 },
+            arrowIP,
+            cleanupAlpha,
+          );
+          }
+        }
+      }
+    }
+
+    // 5.7 Phase 9 (58.85s+): Between the left voltmeter and the bulb:
+    //     Larger "U" + 2x-wide borderless vertical orange bar (0.5x height) -> rises to 1.0x red -> subscript "e" pops in with quick Ue confirmation pulse + soft "叮"
+    if (ext >= EXT_R6_U_BAR_IN_START) {
+      const leftVoltCx = liveDiagLeft + (VOLTMETER_SRC.x + VOLTMETER_SRC.w / 2) * targetScaleFactor;
+      // Exact measured vertical gap in 408 x 549 dual-voltmeter PNG: leftV bottom = 305, bulb top = 410
+      const gapCenterY = targetDiagTop + ((305 + 410) / 2) * targetScaleFactor;
+      const uFontSize = 86;
+
+      ctx.save();
+      ctx.font = `700 ${uFontSize}px ${COMIC_FONT_FAMILY}`;
+      const uMetrics = ctx.measureText('U');
+      const uW = uMetrics.width;
+      const uDescent =
+        uMetrics.actualBoundingBoxDescent && uMetrics.actualBoundingBoxDescent > 0
+          ? uMetrics.actualBoundingBoxDescent
+          : uFontSize * 0.36;
+      const measuredH =
+        uMetrics.actualBoundingBoxAscent && uMetrics.actualBoundingBoxDescent
+          ? uMetrics.actualBoundingBoxAscent + uMetrics.actualBoundingBoxDescent
+          : uFontSize * 0.74;
+      const uCapH = Math.max(uFontSize * 0.68, Math.min(uFontSize * 0.85, measuredH));
+      const eSubSize = uFontSize * 0.64;
+      ctx.font = `700 ${Math.round(eSubSize)}px ${COMIC_FONT_FAMILY}`;
+      const eMetrics = ctx.measureText('e');
+      const eW = eMetrics.width;
+      const eDescent =
+        eMetrics.actualBoundingBoxDescent && eMetrics.actualBoundingBoxDescent > 0
+          ? eMetrics.actualBoundingBoxDescent
+          : eSubSize * 0.28;
+      ctx.restore();
+
+      const barW = 32; // 2x previous width (16px -> 32px)
+      const barGap = 14;
+      const uCenterX = leftVoltCx + (barW + barGap) / 2;
+      const uLeftX = uCenterX - uW / 2;
+      const barX = uLeftX - barGap - barW;
+      // Align bar bottom flush with the actual visual bottom of U / Ue
+      const barBottomY = gapCenterY + Math.max(uDescent, uFontSize * 0.2 + eDescent);
+
+      const uInP = clamp01((ext - EXT_R6_U_BAR_IN_START) / (EXT_R6_U_BAR_IN_END - EXT_R6_U_BAR_IN_START));
+      const uInAlpha = clamp01(uInP * 1.9);
+      const uInScale = Math.max(0.01, easeOutBack(uInP));
+
+      const barGrowP = easeInOutCubic(
+        clamp01((ext - EXT_R6_SLIDE_RIGHT_START) / (EXT_R6_SLIDE_RIGHT_END - EXT_R6_SLIDE_RIGHT_START)),
+      );
+      // Starts at 0.5x U height (orange) and rises upward to full U height + 3mm (+42px, red)
+      const barExtraHeightPx = 42;
+      const barCurH = uCapH * 0.5 + (uCapH * 0.5 + barExtraHeightPx) * barGrowP;
+      const barR = Math.round(255 + (229 - 255) * barGrowP);
+      const barG = Math.round(138 + (36 - 138) * barGrowP);
+      const barB = Math.round(0 + (36 - 0) * barGrowP);
+
+      // 1. Borderless vertical bar (2x wider, orange #FF8A00 half height -> red #E52424 full height of U)
+      ctx.save();
+      ctx.globalAlpha = uInAlpha;
+      const barScaleH = easeOutCubic(uInP);
+      const drawBarH = barCurH * barScaleH;
+      const barTopY = barBottomY - drawBarH;
+      ctx.shadowColor = 'rgba(4, 14, 42, 0.42)';
+      ctx.shadowBlur = 9;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = `rgb(${barR}, ${barG}, ${barB})`;
+      roundRectPath(ctx, barX, barTopY, barW, Math.max(2, drawBarH), 4);
+      ctx.fill();
+      ctx.restore();
+
+      // Quick "Ue" confirmation bounce + soft expanding halo ring once bar reaches full red height
+      const confirmElapsed = ext - EXT_R6_UE_IN_START;
+      let confirmScale = 1;
+      if (confirmElapsed > 0) {
+        if (confirmElapsed < 0.13) {
+          confirmScale = 1 + 0.24 * easeOutCubic(confirmElapsed / 0.13);
+        } else if (confirmElapsed < 0.36) {
+          confirmScale = 1.24 - 0.24 * easeInOutCubic((confirmElapsed - 0.13) / 0.23);
+        }
+      }
+
+      const ueTotalW = uW + eW * 0.92;
+      const ueCenterX = uLeftX + ueTotalW / 2;
+
+      if (confirmElapsed >= 0 && confirmElapsed < 0.55) {
+        const rp = confirmElapsed / 0.55;
+        const padX = 12 + rp * 26;
+        const padY = 8 + rp * 20;
+        ctx.save();
+        ctx.globalAlpha = (1 - rp) * 0.72;
+        roundRectPath(
+          ctx,
+          uLeftX - padX,
+          gapCenterY - uCapH * 0.55 - padY,
+          ueTotalW + padX * 2,
+          uCapH * 1.15 + padY * 2,
+          18 + rp * 12,
+        );
+        ctx.strokeStyle = activeFormulaColor;
+        ctx.lineWidth = 5.5 * (1 - rp * 0.55);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. "U" -> "Ue" with crisp confirmation pulse right at bar peak
+      if (confirmElapsed < 0) {
+        ctx.save();
+        ctx.globalAlpha = uInAlpha;
+        ctx.translate(uCenterX, gapCenterY);
+        ctx.scale(uInScale, uInScale);
+        drawOrangeText(ctx, 'U', 0, 0, uFontSize, 'center');
+        ctx.restore();
+      } else {
+        const eInP = clamp01(confirmElapsed / 0.18);
+        const eScale = Math.max(0.01, easeOutBack(eInP));
+
+        ctx.save();
+        ctx.translate(ueCenterX, gapCenterY);
+        ctx.scale(confirmScale, confirmScale);
+        ctx.translate(-ueCenterX, -gapCenterY);
+
+        drawOrangeText(ctx, 'U', uLeftX + uW / 2, gapCenterY, uFontSize, 'center');
+
+        ctx.save();
+        ctx.globalAlpha = clamp01(eInP * 2.2);
+        const eCx = uLeftX + uW + eW * 0.42;
+        const eCy = gapCenterY + uFontSize * 0.2;
+        ctx.translate(eCx, eCy);
+        ctx.scale(eScale, eScale);
+        drawOrangeText(ctx, 'e', 0, 0, eSubSize, 'center');
+        ctx.restore();
+
+        ctx.restore();
+      }
     }
   }
 
@@ -1125,32 +3774,55 @@ export async function exportPart2Video(
 
   const canvasStream = canvas.captureStream(30);
   let audioCtx: AudioContext | null = null;
-  let audioSource: AudioBufferSourceNode | null = null;
+  let audioSources: { node: AudioBufferSourceNode; startSec: number }[] = [];
   let hasAudioTrack = false;
   const combinedTracks: MediaStreamTrack[] = [...canvasStream.getVideoTracks()];
 
-  // Attempt to load & mux the gently denoised voiceover WAV track
+  // Attempt to load & mux all four voiceover WAV tracks (2.0s, 16.0s, 32.0s, 59.0s) plus the chime
   try {
     const AudioCtxCtor =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (AudioCtxCtor) {
-      const resp = await fetch(PART2_VOICEOVER_URL, { signal });
-      if (resp.ok) {
-        const arrayBuf = await resp.arrayBuffer();
+      const specs = [
+        { url: PART2_VOICEOVER_URL, startSec: PART2_VOICEOVER_START_SEC },
+        { url: PART2_VOICEOVER2_URL, startSec: PART2_VOICEOVER2_START_SEC },
+        { url: PART2_VOICEOVER3_URL, startSec: PART2_VOICEOVER3_START_SEC },
+        { url: PART2_VOICEOVER4_URL, startSec: PART2_VOICEOVER4_START_SEC },
+        { url: PART2_DING_URL, startSec: PART2_DING_START_SEC },
+      ].filter((s) => s.startSec < duration);
+
+      const loaded: { arrayBuf: ArrayBuffer; startSec: number }[] = [];
+      for (const spec of specs) {
+        const resp = await fetch(spec.url, { signal });
+        if (resp.ok) {
+          loaded.push({ arrayBuf: await resp.arrayBuffer(), startSec: spec.startSec });
+        }
+      }
+
+      if (loaded.length > 0) {
         audioCtx = new AudioCtxCtor();
         if (audioCtx.state === 'suspended') {
           await audioCtx.resume().catch(() => {});
         }
-        const audioBuffer = await audioCtx.decodeAudioData(arrayBuf.slice(0));
         const dest = audioCtx.createMediaStreamDestination();
-        audioSource = audioCtx.createBufferSource();
-        audioSource.buffer = audioBuffer;
-        audioSource.connect(dest);
-        const audioTracks = dest.stream.getAudioTracks();
-        if (audioTracks.length > 0) {
-          combinedTracks.push(...audioTracks);
-          hasAudioTrack = true;
+        for (const item of loaded) {
+          try {
+            const audioBuffer = await audioCtx.decodeAudioData(item.arrayBuf.slice(0));
+            const srcNode = audioCtx.createBufferSource();
+            srcNode.buffer = audioBuffer;
+            srcNode.connect(dest);
+            audioSources.push({ node: srcNode, startSec: item.startSec });
+          } catch (decodeErr) {
+            console.warn('Part2 voiceover decode skipped:', decodeErr);
+          }
+        }
+        if (audioSources.length > 0) {
+          const audioTracks = dest.stream.getAudioTracks();
+          if (audioTracks.length > 0) {
+            combinedTracks.push(...audioTracks);
+            hasAudioTrack = true;
+          }
         }
       }
     }
@@ -1160,7 +3832,7 @@ export async function exportPart2Video(
     if (audioCtx) {
       audioCtx.close().catch(() => {});
       audioCtx = null;
-      audioSource = null;
+      audioSources = [];
     }
   }
 
@@ -1200,14 +3872,14 @@ export async function exportPart2Video(
     const cleanup = () => {
       finished = true;
       cancelAnimationFrame(rafId);
-      if (audioSource) {
+      for (const s of audioSources) {
         try {
-          audioSource.stop();
+          s.node.stop();
         } catch {
-          // already stopped
+          // already stopped or not started
         }
-        audioSource = null;
       }
+      audioSources = [];
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;
@@ -1261,11 +3933,14 @@ export async function exportPart2Video(
     };
 
     recorder.start(100);
-    if (audioSource) {
-      try {
-        audioSource.start(0);
-      } catch {
-        // ignore if unable to start
+    if (audioCtx && audioSources.length > 0) {
+      const baseTime = audioCtx.currentTime;
+      for (const s of audioSources) {
+        try {
+          s.node.start(baseTime + s.startSec);
+        } catch {
+          // ignore if unable to start
+        }
       }
     }
     rafId = requestAnimationFrame(tick);

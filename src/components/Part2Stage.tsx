@@ -7,6 +7,15 @@ import {
   type TitleConfig,
 } from '../lib/hatchedBoilText';
 import {
+  PART2_DING_START_SEC,
+  PART2_DING_URL,
+  PART2_VOICEOVER2_START_SEC,
+  PART2_VOICEOVER2_URL,
+  PART2_VOICEOVER3_START_SEC,
+  PART2_VOICEOVER3_URL,
+  PART2_VOICEOVER4_START_SEC,
+  PART2_VOICEOVER4_URL,
+  PART2_VOICEOVER_START_SEC,
   PART2_VOICEOVER_URL,
   drawPart2Frame,
   getPart2Cues,
@@ -43,6 +52,10 @@ export function Part2Stage({
 }: Part2StageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audio2Ref = useRef<HTMLAudioElement | null>(null);
+  const audio3Ref = useRef<HTMLAudioElement | null>(null);
+  const audio4Ref = useRef<HTMLAudioElement | null>(null);
+  const audio5Ref = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isLooping, setIsLooping] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -60,21 +73,48 @@ export function Part2Stage({
   useEffect(() => {
     isMutedRef.current = isMuted;
     if (audioRef.current) audioRef.current.muted = isMuted;
+    if (audio2Ref.current) audio2Ref.current.muted = isMuted;
+    if (audio3Ref.current) audio3Ref.current.muted = isMuted;
+    if (audio4Ref.current) audio4Ref.current.muted = isMuted;
+    if (audio5Ref.current) audio5Ref.current.muted = isMuted;
   }, [isMuted]);
 
-  const syncAudioToTime = (t: number, shouldPlay: boolean) => {
-    const audio = audioRef.current;
+  const syncSingleAudio = (
+    audio: HTMLAudioElement | null,
+    startSec: number,
+    fallbackDur: number,
+    t: number,
+    shouldPlay: boolean,
+  ) => {
     if (!audio) return;
-    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 15.39;
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : fallbackDur;
+    const audioTime = t - startSec;
     audio.muted = isMutedRef.current;
-    if (t >= dur) {
-      audio.pause();
-      audio.currentTime = dur;
+    if (audioTime < 0) {
+      if (!audio.paused) audio.pause();
+      if (audio.readyState >= 1 && !audio.seeking && Math.abs(audio.currentTime) > 0.05) {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // ignore before metadata loaded
+        }
+      }
       return;
     }
-    if (Math.abs(audio.currentTime - t) > 0.18) {
+    if (audioTime >= dur) {
+      if (!audio.paused) audio.pause();
+      if (audio.readyState >= 1 && !audio.seeking) {
+        try {
+          audio.currentTime = dur;
+        } catch {
+          // ignore
+        }
+      }
+      return;
+    }
+    if (audio.readyState >= 1 && !audio.seeking && Math.abs(audio.currentTime - audioTime) > 0.18) {
       try {
-        audio.currentTime = Math.max(0, t);
+        audio.currentTime = Math.max(0, audioTime);
       } catch {
         // ignore before metadata loaded
       }
@@ -86,6 +126,14 @@ export function Part2Stage({
     } else if (!audio.paused) {
       audio.pause();
     }
+  };
+
+  const syncAudioToTime = (t: number, shouldPlay: boolean) => {
+    syncSingleAudio(audioRef.current, PART2_VOICEOVER_START_SEC, 13.35, t, shouldPlay);
+    syncSingleAudio(audio2Ref.current, PART2_VOICEOVER2_START_SEC, 15.12, t, shouldPlay);
+    syncSingleAudio(audio3Ref.current, PART2_VOICEOVER3_START_SEC, 24.15, t, shouldPlay);
+    syncSingleAudio(audio4Ref.current, PART2_DING_START_SEC, 0.95, t, shouldPlay);
+    syncSingleAudio(audio5Ref.current, PART2_VOICEOVER4_START_SEC, 16.82, t, shouldPlay);
   };
 
   useEffect(() => {
@@ -125,8 +173,68 @@ export function Part2Stage({
     let lastPerf = performance.now();
     let lastUi = 0;
     let lastAudioSync = 0;
+    let lastAudio2Sync = 0;
+    let lastAudio3Sync = 0;
+    let lastAudio4Sync = 0;
+    let lastAudio5Sync = 0;
 
     syncAudioToTime(timeRef.current, isPlayingRef.current);
+
+    const resetAudio = (audio: HTMLAudioElement | null) => {
+      if (!audio) return;
+      if (!audio.paused) audio.pause();
+      if (audio.readyState >= 1 && !audio.seeking) {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    const tickAudioTrack = (
+      audio: HTMLAudioElement | null,
+      startSec: number,
+      fallbackDur: number,
+      videoTime: number,
+      now: number,
+      lastSyncRef: number,
+    ): number => {
+      if (!audio || !isPlayingRef.current) return lastSyncRef;
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : fallbackDur;
+      const audioTime = videoTime - startSec;
+      if (audioTime < 0 || audioTime >= dur) {
+        if (!audio.paused) audio.pause();
+        return lastSyncRef;
+      }
+      if (audio.paused) {
+        if (audio.readyState >= 1 && !audio.seeking && Math.abs(audio.currentTime - audioTime) > 0.18) {
+          try {
+            audio.currentTime = audioTime;
+          } catch {
+            // ignore
+          }
+        }
+        if (!isMutedRef.current) {
+          audio.play().catch(() => {});
+        }
+        return lastSyncRef;
+      }
+      if (
+        !audio.seeking &&
+        audio.readyState >= 3 &&
+        now - lastSyncRef > 2000 &&
+        Math.abs(audio.currentTime - audioTime) > 0.6
+      ) {
+        try {
+          audio.currentTime = audioTime;
+        } catch {
+          // ignore
+        }
+        return now;
+      }
+      return lastSyncRef;
+    };
 
     const step = (now: number) => {
       const dt = Math.min(0.1, (now - lastPerf) / 1000);
@@ -138,22 +246,20 @@ export function Part2Stage({
         if (t >= part2Config.durationSec) {
           if (isLoopingRef.current) {
             t = 0;
-            const audio = audioRef.current;
-            if (audio && audio.readyState >= 1 && !audio.seeking) {
-              try {
-                audio.currentTime = 0;
-              } catch {
-                // ignore
-              }
-              if (!isMutedRef.current) {
-                audio.play().catch(() => {});
-              }
-            }
+            resetAudio(audioRef.current);
+            resetAudio(audio2Ref.current);
+            resetAudio(audio3Ref.current);
+            resetAudio(audio4Ref.current);
+            resetAudio(audio5Ref.current);
           } else {
             t = part2Config.durationSec;
             isPlayingRef.current = false;
             setIsPlaying(false);
             audioRef.current?.pause();
+            audio2Ref.current?.pause();
+            audio3Ref.current?.pause();
+            audio4Ref.current?.pause();
+            audio5Ref.current?.pause();
           }
         }
         timeRef.current = t;
@@ -163,28 +269,46 @@ export function Part2Stage({
         lastUi = now;
         setCurrentTime(t);
         onTimelineTick(t);
-        const audio = audioRef.current;
-        if (audio && isPlayingRef.current) {
-          const dur =
-            Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 15.39;
-          if (
-            t < dur &&
-            !audio.paused &&
-            !audio.seeking &&
-            audio.readyState >= 3 &&
-            now - lastAudioSync > 2000 &&
-            Math.abs(audio.currentTime - t) > 0.6
-          ) {
-            lastAudioSync = now;
-            try {
-              audio.currentTime = t;
-            } catch {
-              // ignore
-            }
-          } else if (t >= dur && !audio.paused) {
-            audio.pause();
-          }
-        }
+        lastAudioSync = tickAudioTrack(
+          audioRef.current,
+          PART2_VOICEOVER_START_SEC,
+          13.35,
+          t,
+          now,
+          lastAudioSync,
+        );
+        lastAudio2Sync = tickAudioTrack(
+          audio2Ref.current,
+          PART2_VOICEOVER2_START_SEC,
+          15.12,
+          t,
+          now,
+          lastAudio2Sync,
+        );
+        lastAudio3Sync = tickAudioTrack(
+          audio3Ref.current,
+          PART2_VOICEOVER3_START_SEC,
+          24.15,
+          t,
+          now,
+          lastAudio3Sync,
+        );
+        lastAudio4Sync = tickAudioTrack(
+          audio4Ref.current,
+          PART2_DING_START_SEC,
+          0.95,
+          t,
+          now,
+          lastAudio4Sync,
+        );
+        lastAudio5Sync = tickAudioTrack(
+          audio5Ref.current,
+          PART2_VOICEOVER4_START_SEC,
+          16.82,
+          t,
+          now,
+          lastAudio5Sync,
+        );
       }
 
       const canvas = canvasRef.current;
@@ -206,6 +330,10 @@ export function Part2Stage({
     return () => {
       cancelAnimationFrame(rafId);
       audioRef.current?.pause();
+      audio2Ref.current?.pause();
+      audio3Ref.current?.pause();
+      audio4Ref.current?.pause();
+      audio5Ref.current?.pause();
     };
   }, [assets, bakedTitle, onTimelineTick, part1BakedTitle, part2Config, timeRef, titleConfig]);
 
@@ -229,16 +357,7 @@ export function Part2Stage({
     onTimelineTick(0);
     setIsPlaying(true);
     isPlayingRef.current = true;
-    const audio = audioRef.current;
-    if (audio) {
-      try {
-        audio.currentTime = 0;
-      } catch {
-        // ignore
-      }
-      audio.muted = isMutedRef.current;
-      audio.play().catch(() => {});
-    }
+    syncAudioToTime(0, true);
   };
 
   const handleScrub = (val: number) => {
@@ -252,12 +371,13 @@ export function Part2Stage({
     const next = !isMuted;
     setIsMuted(next);
     isMutedRef.current = next;
-    const audio = audioRef.current;
-    if (audio) {
-      audio.muted = next;
-      if (!next && isPlayingRef.current) {
-        syncAudioToTime(timeRef.current, true);
-      }
+    if (audioRef.current) audioRef.current.muted = next;
+    if (audio2Ref.current) audio2Ref.current.muted = next;
+    if (audio3Ref.current) audio3Ref.current.muted = next;
+    if (audio4Ref.current) audio4Ref.current.muted = next;
+    if (audio5Ref.current) audio5Ref.current.muted = next;
+    if (!next && isPlayingRef.current) {
+      syncAudioToTime(timeRef.current, true);
     }
   };
 
@@ -274,6 +394,34 @@ export function Part2Stage({
       <audio
         ref={audioRef}
         src={PART2_VOICEOVER_URL}
+        preload="auto"
+        muted={isMuted}
+        className="hidden"
+      />
+      <audio
+        ref={audio2Ref}
+        src={PART2_VOICEOVER2_URL}
+        preload="auto"
+        muted={isMuted}
+        className="hidden"
+      />
+      <audio
+        ref={audio3Ref}
+        src={PART2_VOICEOVER3_URL}
+        preload="auto"
+        muted={isMuted}
+        className="hidden"
+      />
+      <audio
+        ref={audio4Ref}
+        src={PART2_DING_URL}
+        preload="auto"
+        muted={isMuted}
+        className="hidden"
+      />
+      <audio
+        ref={audio5Ref}
+        src={PART2_VOICEOVER4_URL}
         preload="auto"
         muted={isMuted}
         className="hidden"
